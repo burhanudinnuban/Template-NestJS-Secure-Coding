@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "badRequest": "Permintaan tidak valid.",
+    "unauthorized": "Silakan login terlebih dahulu.",
+    "forbidden": "Anda tidak memiliki akses ke sumber daya ini.",
+    "notFound": "Data tidak ditemukan.",
+    "methodNotAllowed": "Metode tidak diizinkan.",
+    "timeout": "Permintaan melebihi batas waktu. Silakan coba lagi.",
+    "conflict": "Data bertentangan dengan data yang sudah ada.",
+    "payloadTooLarge": "Ukuran data terlalu besar.",
+    "unsupportedMediaType": "Tipe konten tidak didukung.",
+    "tooManyRequests": "Terlalu banyak permintaan. Silakan coba lagi beberapa saat lagi.",
+    "serviceUnavailable": "Layanan sedang tidak tersedia. Silakan coba lagi nanti.",
+    "internal": "Terjadi kesalahan pada server. Hubungi administrator dan sertakan Request ID.",
+    "validationFailed": "Data yang dikirim tidak valid."
+  }
+}

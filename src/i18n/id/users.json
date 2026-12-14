@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "notFound": "Pengguna tidak ditemukan.",
+    "emailTaken": "Email sudah terdaftar.",
+    "cannotChangeOwnAccess": "Anda tidak dapat mengubah peran, menonaktifkan, atau menghapus akun Anda sendiri."
+  }
+}

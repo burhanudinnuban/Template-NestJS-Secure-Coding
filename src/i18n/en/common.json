@@ -1,0 +1,17 @@
+{
+  "errors": {
+    "badRequest": "The request is invalid.",
+    "unauthorized": "Please sign in first.",
+    "forbidden": "You do not have access to this resource.",
+    "notFound": "The requested data was not found.",
+    "methodNotAllowed": "Method not allowed.",
+    "timeout": "The request timed out. Please try again.",
+    "conflict": "The data conflicts with existing data.",
+    "payloadTooLarge": "The request payload is too large.",
+    "unsupportedMediaType": "Unsupported content type.",
+    "tooManyRequests": "Too many requests. Please try again in a moment.",
+    "serviceUnavailable": "The service is temporarily unavailable. Please try again later.",
+    "internal": "An unexpected error occurred. Contact the administrator and include the Request ID.",
+    "validationFailed": "The submitted data is invalid."
+  }
+}

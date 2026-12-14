@@ -1,0 +1,6 @@
+{
+  "welcome": {
+    "subject": "Akun Anda telah dibuat",
+    "body": "Halo {name}, akun Anda telah dibuat oleh administrator. Silakan login dan segera ganti kata sandi Anda."
+  }
+}

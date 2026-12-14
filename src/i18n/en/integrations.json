@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "webhookNotConfigured": "This webhook is not configured.",
+    "webhookUnauthorized": "The webhook request is not authorized.",
+    "webhookReplayed": "This webhook event has already been received.",
+    "webhookInvalidPayload": "The webhook payload is invalid.",
+    "unavailable": "The third-party service is currently unavailable. Please try again later."
+  }
+}

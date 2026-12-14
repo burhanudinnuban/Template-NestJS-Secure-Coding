@@ -1,0 +1,76 @@
+# Quality & security gate. Every pull request must pass all jobs before merge.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint, typecheck, unit test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:cov
+      - run: npm run build
+
+  security:
+    name: Dependency & secret scanning
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Fails on HIGH/CRITICAL vulnerabilities in production dependencies.
+      - run: npm run audit:deps
+      # Detects committed secrets (keys, passwords, tokens).
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  e2e:
+    name: End-to-end (PostgreSQL, Redis, MinIO)
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Create .env with random secrets
+        run: |
+          gen() { node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"; }
+          sed -e "s|^NODE_ENV=.*|NODE_ENV=test|" \
+              -e "s|^DB_PASSWORD=.*|DB_PASSWORD=$(gen)|" \
+              -e "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$(gen)|" \
+              -e "s|^STORAGE_SECRET_KEY=.*|STORAGE_SECRET_KEY=$(gen)|" \
+              -e "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(gen)|" \
+              -e "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$(gen)|" \
+              .env.example > .env
+      - run: docker compose up -d --wait postgres redis
+      - run: docker compose up -d minio
+      - run: npm ci
+      - run: npm run migration:run
+      - run: npm run seed
+      - run: npm run test:e2e

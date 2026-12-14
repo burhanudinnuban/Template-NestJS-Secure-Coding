@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "notFound": "File not found.",
+    "required": "A file is required.",
+    "tooLarge": "The maximum file size is {maxSizeMb} MB.",
+    "typeNotAllowed": "This file type is not allowed.",
+    "contentMismatch": "The file content does not match its type."
+  }
+}

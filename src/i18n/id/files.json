@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "notFound": "File tidak ditemukan.",
+    "required": "File wajib diunggah.",
+    "tooLarge": "Ukuran file maksimal {maxSizeMb} MB.",
+    "typeNotAllowed": "Tipe file tidak diizinkan.",
+    "contentMismatch": "Isi file tidak sesuai dengan tipe file."
+  }
+}

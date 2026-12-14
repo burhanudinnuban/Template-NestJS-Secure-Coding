@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "notFound": "User not found.",
+    "emailTaken": "This e-mail address is already registered.",
+    "cannotChangeOwnAccess": "You cannot change the role of, deactivate, or delete your own account."
+  }
+}

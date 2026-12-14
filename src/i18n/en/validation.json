@@ -1,0 +1,17 @@
+{
+  "isNotEmpty": "{property} is required.",
+  "isString": "{property} must be text.",
+  "isEmail": "{property} must be a valid e-mail address.",
+  "isEnum": "{property} has an invalid value.",
+  "isBoolean": "{property} must be true or false.",
+  "isInt": "{property} must be an integer.",
+  "isUUID": "{property} must be a valid UUID.",
+  "isIn": "{property} has an invalid value.",
+  "min": "{property} must be at least {constraints.0}.",
+  "max": "{property} must be at most {constraints.0}.",
+  "minLength": "{property} must be at least {constraints.0} characters.",
+  "maxLength": "{property} must be at most {constraints.0} characters.",
+  "matches": "{property} has an invalid format.",
+  "isStrongPassword": "{property} must be at least 12 characters and contain upper case, lower case, number and symbol.",
+  "whitelistValidation": "Unknown property {property} is not allowed."
+}

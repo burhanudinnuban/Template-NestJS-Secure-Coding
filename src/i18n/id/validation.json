@@ -1,0 +1,17 @@
+{
+  "isNotEmpty": "{property} wajib diisi.",
+  "isString": "{property} harus berupa teks.",
+  "isEmail": "{property} harus berupa alamat email yang valid.",
+  "isEnum": "Nilai {property} tidak valid.",
+  "isBoolean": "{property} harus bernilai true atau false.",
+  "isInt": "{property} harus berupa bilangan bulat.",
+  "isUUID": "{property} harus berupa UUID yang valid.",
+  "isIn": "Nilai {property} tidak valid.",
+  "min": "{property} minimal {constraints.0}.",
+  "max": "{property} maksimal {constraints.0}.",
+  "minLength": "{property} minimal {constraints.0} karakter.",
+  "maxLength": "{property} maksimal {constraints.0} karakter.",
+  "matches": "Format {property} tidak valid.",
+  "isStrongPassword": "{property} minimal 12 karakter dan wajib mengandung huruf besar, huruf kecil, angka, dan simbol.",
+  "whitelistValidation": "Properti {property} tidak dikenal dan tidak boleh dikirim."
+}

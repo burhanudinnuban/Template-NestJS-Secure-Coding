@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "webhookNotConfigured": "Webhook ini belum dikonfigurasi.",
+    "webhookUnauthorized": "Permintaan webhook tidak sah.",
+    "webhookReplayed": "Event webhook ini sudah pernah diterima.",
+    "webhookInvalidPayload": "Isi webhook tidak valid.",
+    "unavailable": "Layanan pihak ketiga sedang tidak tersedia. Silakan coba lagi nanti."
+  }
+}

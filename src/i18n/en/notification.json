@@ -1,0 +1,6 @@
+{
+  "welcome": {
+    "subject": "Your account has been created",
+    "body": "Hello {name}, an administrator has created your account. Please sign in and change your password right away."
+  }
+}
