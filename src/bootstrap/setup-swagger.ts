@@ -2,7 +2,7 @@ import { type INestApplication, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { AppConfig } from '../config/configuration.js';
-import { AUTH_COOKIES } from '../modules/auth/auth.constants.js';
+import { authCookieNames } from '../modules/auth/auth.constants.js';
 
 /**
  * Swagger / OpenAPI documentation — DEVELOPMENT ONLY.
@@ -37,7 +37,7 @@ export function setupSwagger(app: INestApplication): void {
         ].join('\n'),
       )
       .setVersion('1.0')
-      .addCookieAuth(AUTH_COOKIES.ACCESS_TOKEN)
+      .addCookieAuth(authCookieNames(false).accessToken)
       .addBearerAuth()
       .addGlobalParameters({
         name: 'x-lang',

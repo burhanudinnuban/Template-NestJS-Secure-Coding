@@ -2,9 +2,9 @@ import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/com
 import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
 import { CommonErrors } from '../../../common/exceptions/common.errors.js';
-import { type AuthenticatedRequest, getCookie } from '../../../common/http/request.utils.js';
-import { AUTH_COOKIES } from '../auth.constants.js';
+import type { AuthenticatedRequest } from '../../../common/http/request.utils.js';
 import { AuthErrors } from '../auth.errors.js';
+import { AuthCookieService } from '../services/auth-cookie.service.js';
 import { SessionService } from '../services/session.service.js';
 import { TokenService } from '../services/token.service.js';
 
@@ -13,7 +13,7 @@ import { TokenService } from '../services/token.service.js';
  * marked with `@Public()` (secure by default).
  *
  * Accepted credentials:
- *   1. `access_token` HttpOnly cookie (browser / frontend)
+ *   1. access-token HttpOnly cookie (`access_token`, or `__Host-access_token` over HTTPS)
  *   2. `Authorization: Bearer <token>` header (API clients, Swagger, tests)
  */
 @Injectable()
@@ -22,6 +22,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
+    private readonly authCookies: AuthCookieService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -53,6 +54,6 @@ export class JwtAuthGuard implements CanActivate {
     if (authorization?.startsWith('Bearer ')) {
       return authorization.slice('Bearer '.length).trim() || undefined;
     }
-    return getCookie(request, AUTH_COOKIES.ACCESS_TOKEN);
+    return this.authCookies.readAccessToken(request);
   }
 }

@@ -1,12 +1,12 @@
-import { Body, Controller, Cookies, Get, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, HttpStatus, Post, Req, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { CurrentUser, Public, ReqMeta } from '../../common/decorators/index.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
+import type { Request } from 'express';
 import { ApiDataResponse } from '../../common/swagger/api-response.decorators.js';
 import { UserResponseDto } from '../users/dto/user-response.dto.js';
-import { AUTH_COOKIES } from './auth.constants.js';
 import { AuthService } from './auth.service.js';
 import { AuthSessionDto } from './dto/auth-session.dto.js';
 import { ChangePasswordDto } from './dto/change-password.dto.js';
@@ -45,12 +45,15 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiDataResponse(AuthSessionDto)
   async refresh(
-    @Cookies(AUTH_COOKIES.REFRESH_TOKEN) refreshToken: string | undefined,
+    @Req() request: Request,
     @ReqMeta() meta: RequestMeta,
     @Res({ passthrough: true }) response: unknown,
   ): Promise<AuthSessionDto> {
     try {
-      const { user, tokens } = await this.authService.refresh(refreshToken, meta);
+      const { user, tokens } = await this.authService.refresh(
+        this.authCookies.readRefreshToken(request),
+        meta,
+      );
       this.authCookies.setAuthCookies(response, tokens);
       return AuthSessionDto.from(user, tokens);
     } catch (error) {
@@ -66,11 +69,11 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   async logout(
-    @Cookies(AUTH_COOKIES.REFRESH_TOKEN) refreshToken: string | undefined,
+    @Req() request: Request,
     @ReqMeta() meta: RequestMeta,
     @Res({ passthrough: true }) response: unknown,
   ): Promise<void> {
-    await this.authService.logout(refreshToken, meta);
+    await this.authService.logout(this.authCookies.readRefreshToken(request), meta);
     this.authCookies.clearAuthCookies(response);
   }
 

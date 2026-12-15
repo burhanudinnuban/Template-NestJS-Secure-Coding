@@ -111,8 +111,11 @@ Wajib di production (aplikasi **menolak start** jika dilanggar):
 - semua secret unik dari secret manager — nilai contoh seperti `change-me` atau `minioadmin` ditolak
 - `OUTBOUND_ALLOWED_HOSTS` diisi sebelum integrasi apa pun memanggil pihak ketiga (dan hanya HTTPS)
 
-Disarankan: `DB_MIGRATIONS_RUN=false` + migration sebagai langkah pipeline, dan `APP_TRUST_PROXY`
-diisi alamat reverse proxy/load balancer.
+Juga wajib: `APP_TRUST_PROXY` diisi alamat **pemanggil langsung API** — biasanya BFF frontend (Next.js)
+yang meneruskan satu IP klien yang sudah disaring. Jika salah, semua user terlihat berasal dari satu IP
+(rate limit dan audit log menjadi tidak akurat). API sebaiknya tidak dapat diakses langsung dari internet.
+
+Disarankan: `DB_MIGRATIONS_RUN=false` + migration sebagai langkah pipeline.
 
 `CORS_ORIGINS` **wajib** berisi origin publik frontend (mis. `https://app.waskita.co.id`). Nilai ini juga
 dipakai sebagai *trusted origin* proteksi CSRF: request yang mengubah data dari origin lain ditolak (403).

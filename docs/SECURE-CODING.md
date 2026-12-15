@@ -21,7 +21,7 @@ melihat contoh nyatanya.
 | | Escape wildcard LIKE | `escapeLikePattern()` |
 | | Validasi input ketat + tolak properti tak dikenal | `I18nValidationPipe` (`whitelist`, `forbidNonWhitelisted`) |
 | | Larangan `eval`/`new Function`/child process | ESLint (`no-eval`, `security/*`) |
-| **A04 Insecure Design** | Rate limit per IP + lockout per akun | `@Throttle`, `LoginAttemptService` |
+| **A04 Insecure Design** | Rate limit per IP + lockout per akun (dihitung atomik sebelum cek password) | `@Throttle`, `LoginAttemptService` |
 | | Pesan login seragam + timing seragam (anti user enumeration) | `AuthService.login()` + `verifyDummy()` |
 | | Batas ukuran body, file, halaman, timeout request | `APP_BODY_LIMIT`, Multer limits, `MAX_PAGE_SIZE`, `TimeoutInterceptor` |
 | **A05 Security Misconfiguration** | Security header (CSP, nosniff, frame, referrer, HSTS) | `app.useSecurityHeaders()` |
@@ -32,7 +32,8 @@ melihat contoh nyatanya.
 | | Production menolak start dengan secret contoh, Redis tanpa password, cookie tidak Secure | `env.schema.ts` |
 | | Container non-root, read-only, tanpa capability | `Dockerfile`, `docker-compose.yml` |
 | **A06 Vulnerable Components** | `npm audit` di CI, lockfile wajib, versi dipin | `npm run audit:deps`, CI `security` job |
-| **A07 Identification & Auth Failures** | Token di cookie HttpOnly (tidak bisa dibaca JS) | `AuthCookieService` |
+| **A07 Identification & Auth Failures** | Token di cookie HttpOnly (tidak bisa dibaca JS), prefix `__Host-`/`__Secure-` di HTTPS | `AuthCookieService`, `authCookieNames()` |
+| | Pencabutan semua sesi atomik + epoch (login yang berjalan bersamaan ikut batal) | `SessionService.revokeAllForUser()` |
 | | Access token pendek + refresh rotation + reuse detection | `TokenService`, `SessionService.rotate()` |
 | | Sesi server-side: logout/ganti password/nonaktif berlaku seketika | `SessionService`, `UserAccessChangedListener` |
 | | Kebijakan password (12+ karakter, kompleks, maks 128) | `PASSWORD_POLICY` |
@@ -40,7 +41,7 @@ melihat contoh nyatanya.
 | **A08 Software & Data Integrity** | Validasi tipe file via magic number | `file-signature.util.ts` |
 | | Checksum SHA-256 file | `StoredFile.checksumSha256` |
 | | Webhook keluar ditandatangani HMAC + id event | `WebhookNotificationChannel` |
-| | Webhook masuk: signature, timestamp, anti-replay, fail closed | `WebhookVerifier`, `@WebhookEndpoint()` |
+| | Webhook masuk: signature, timestamp, anti-replay (pada signature), idempotensi (pada id di body tertandatangani), fail closed | `WebhookVerifier`, `@WebhookEndpoint()` |
 | | Respons pihak ketiga divalidasi skema zod & dibatasi ukurannya | `ResilientHttpClient` (`schema`, `maxResponseBytes`) |
 | **A09 Logging & Monitoring Failures** | Audit log event keamanan (login, gagal login, reuse token, CRUD) | `AuditService`, `AuditAction` |
 | | Log terstruktur + request id + redaksi data sensitif | `AppLoggerModule` (`REDACT_PATHS`) |
@@ -84,7 +85,7 @@ melihat contoh nyatanya.
 ### Integrasi pihak ketiga
 - ✅ Selalu lewat `HttpClientFactory` (timeout, retry, circuit breaker, allow-list host).
 - ✅ Panggilan lambat/tidak andal lewat queue.
-- ✅ Webhook masuk wajib diverifikasi signature + timestamp (`verifyHmacSignature`).
+- ✅ Webhook masuk wajib lewat `WebhookVerifier.verify()` lalu `claimEvent()` dengan id dari body. Jangan pernah memakai header yang tidak ditandatangani untuk keputusan keamanan.
 
 ## 3. Checklist code review (salin ke deskripsi PR)
 

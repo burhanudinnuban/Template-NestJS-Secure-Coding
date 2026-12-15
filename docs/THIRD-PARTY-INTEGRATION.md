@@ -38,8 +38,9 @@ Hasil di `src/integrations/sap-erp/`:
 | `sap-erp.events.ts` | (`--webhook`) nama event domain yang dipancarkan |
 
 Generator juga **otomatis** mendaftarkan modul di `src/integrations/index.ts` dan menambahkan
-variabel ke `.env.example`. Default driver `mock`, jadi aplikasi tetap bisa jalan tanpa konfigurasi
-vendor.
+variabel ke `.env.example`. Default driver `mock`, jadi aplikasi bisa jalan di development tanpa
+konfigurasi vendor. Di production driver `mock` **ditolak saat start** (fail closed), dan id yang dikirim
+ke vendor divalidasi dengan pola ketat.
 
 Langkah setelahnya:
 
@@ -77,7 +78,8 @@ Urutan wajib di controller: **verifikasi → validasi body → serahkan async**.
 | --- | --- |
 | Signature | `HMAC_SHA256(secret, "${timestamp}.${rawBody}")`, dibandingkan constant-time |
 | Freshness | `x-webhook-timestamp` harus dalam ±300 detik |
-| Anti-replay | setiap `x-webhook-id` hanya diterima sekali (Redis `SET NX`) → 409 |
+| Anti-replay | request yang sama persis (signature sama) hanya diterima sekali → 409. Header yang tidak ditandatangani tidak pernah dipakai |
+| Idempotensi event | `claimEvent()` memakai `id` dari body yang **sudah diverifikasi**: event yang dikirim ulang vendor dijawab 202 tetapi diproses sekali |
 | Fail closed | secret belum diset → 503; endpoint tidak menerima apa pun |
 | Pesan error samar | alasan penolakan hanya ditulis ke log, klien hanya menerima 401 |
 | Validasi payload | skema zod; tidak cocok → 400 |
@@ -88,12 +90,14 @@ Header yang dikirim vendor:
 
 ```text
 x-webhook-timestamp: 1767225600
-x-webhook-signature: sha256=<hex>
-x-webhook-id:        <id unik event>
+x-webhook-signature: sha256=<hex>        # HMAC_SHA256(secret, "${timestamp}.${rawBody}")
+
+Body wajib berisi id unik event, mis. { "id": "evt_123", "type": "po.created", "data": { ... } }
 ```
 
-Webhook keluar milik aplikasi (`WebhookNotificationChannel`) memakai skema yang sama, sehingga
-sistem internal lain bisa memverifikasinya dengan cara yang sama.
+Webhook keluar milik aplikasi (`WebhookNotificationChannel`) memakai skema yang sama: `id` event
+berada di dalam body yang ditandatangani dan **tetap sama di setiap retry** (diambil dari id job queue),
+sehingga penerima bisa membuang duplikat.
 
 > Endpoint webhook menerima request server-ke-server tanpa header `Origin`, sehingga lolos proteksi
 > CSRF tanpa konfigurasi tambahan. Jika vendor mengirim `Origin` asing, tambahkan path webhook ke

@@ -70,8 +70,10 @@ Login ──► access token (JWT 15 menit) + refresh token (JWT, rotasi) di coo
 
 - Setiap request: JWT diverifikasi (algoritma, issuer, audience dikunci) **dan** sesi di Redis dicek, sehingga logout, ganti password, dan nonaktifkan user berlaku seketika.
 - Refresh: `jti` lama ditukar atomik (Lua *compare-and-set*). Jika token lama dipakai lagi (indikasi dicuri), **semua sesi user dicabut**.
-- Brute force: lockout per akun (Redis) dan rate limit per IP (`@Throttle`).
-- Cookie: `access_token` (Path `/`), `refresh_token` (Path `/api/v1/auth`, SameSite Strict), `has_session` (penanda untuk redirect di frontend, tidak memberi akses apa pun).
+- Brute force: lockout per akun (Redis) dan rate limit per IP (`@Throttle`). Setiap percobaan dihitung **atomik sebelum** password dicek, sehingga request paralel tidak menambah jatah tebakan.
+- Pencabutan semua sesi (ganti password, nonaktif, reuse token) atomik (Lua) dan menaikkan "epoch" user; login yang sedang berjalan saat itu otomatis dibatalkan.
+- Cookie: `access_token` (Path `/`), `refresh_token` (Path `/api/v1/auth`, SameSite Strict), `has_session` (penanda untuk redirect di frontend, tidak memberi akses apa pun). Di HTTPS namanya diberi prefix `__Host-` / `__Secure-` yang dipaksakan browser, sehingga subdomain lain tidak bisa menanam/menimpa cookie sesi.
+- Frontend menyerialkan refresh antar-tab (Web Locks), sehingga dua tab tidak mengirim refresh token yang sama (yang akan dianggap pencurian token).
 - Klien non-browser bisa memakai header `Authorization: Bearer <access_token>`.
 
 ## 6. Keputusan teknis (ADR singkat)
