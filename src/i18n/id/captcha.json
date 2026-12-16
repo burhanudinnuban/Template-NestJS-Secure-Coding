@@ -1,0 +1,6 @@
+{
+  "errors": {
+    "required": "Verifikasi keamanan tidak ditemukan. Muat ulang halaman lalu coba lagi.",
+    "invalid": "Verifikasi keamanan gagal atau kedaluwarsa. Silakan coba lagi."
+  }
+}

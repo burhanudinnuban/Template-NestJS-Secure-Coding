@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "invalidRange": "Rentang waktu tidak valid: 'from' harus sebelum 'to' dan paling lama 31 hari.",
+    "alertNotFound": "Peringatan keamanan tidak ditemukan.",
+    "alertStatusUnchanged": "Status peringatan tidak dapat diubah (sudah ditutup atau statusnya sama)."
+  }
+}

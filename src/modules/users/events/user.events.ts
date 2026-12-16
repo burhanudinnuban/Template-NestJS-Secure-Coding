@@ -4,7 +4,7 @@
  */
 export const UserEvents = {
   CREATED: 'user.created',
-  /** Account deactivated or deleted: existing sessions must be revoked. */
+  /** Account deactivated, deleted or its MFA reset: existing sessions must be revoked. */
   ACCESS_CHANGED: 'user.access-changed',
 } as const;
 
@@ -20,6 +20,6 @@ export class UserCreatedEvent {
 export class UserAccessChangedEvent {
   constructor(
     readonly userId: string,
-    readonly reason: 'deactivated' | 'deleted',
+    readonly reason: 'deactivated' | 'deleted' | 'mfa-reset',
   ) {}
 }

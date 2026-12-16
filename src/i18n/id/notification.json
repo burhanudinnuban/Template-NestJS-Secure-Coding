@@ -6,5 +6,9 @@
   "passwordReset": {
     "subject": "Reset kata sandi",
     "body": "Halo {name}, kami menerima permintaan reset kata sandi untuk akun Anda. Buka tautan berikut dalam {minutes} menit untuk membuat kata sandi baru:\n{link}\n\nJika Anda tidak meminta reset, abaikan email ini — kata sandi Anda tidak berubah."
+  },
+  "securityAlert": {
+    "subject": "[{severity}] Peringatan keamanan: {rule}",
+    "body": "Terdeteksi aktivitas mencurigakan ({rule}) pada {subject}. Tinjau di halaman Peringatan Keamanan. ID: {id}"
   }
 }

@@ -88,4 +88,17 @@ export class UsersController {
   ): Promise<void> {
     await this.usersService.remove(id, actor, meta);
   }
+
+  /** Turns off the user's two-factor authentication (e.g. lost phone). */
+  @Post(':id/mfa/reset')
+  @RequirePermissions(UserPermissions.UPDATE)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiNoContentResponse({ description: 'MFA turned off; every session of the user revoked' })
+  async resetMfa(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() actor: AuthenticatedUser,
+    @ReqMeta() meta: RequestMeta,
+  ): Promise<void> {
+    await this.usersService.resetMfa(id, actor, meta);
+  }
 }

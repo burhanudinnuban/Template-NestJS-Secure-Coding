@@ -8,6 +8,8 @@ export interface AuthCookieNames {
    * quickly whether to redirect to the login page. It grants NO access.
    */
   sessionHint: string;
+  /** Two-factor sign-in step (password accepted, code pending). Only sent to /auth/login/mfa. */
+  mfaChallenge: string;
 }
 
 /**
@@ -25,6 +27,7 @@ export function authCookieNames(secure: boolean, domain?: string): AuthCookieNam
       accessToken: 'access_token',
       refreshToken: 'refresh_token',
       sessionHint: 'has_session',
+      mfaChallenge: 'mfa_challenge',
     };
   }
   const rootPrefix = domain ? '__Secure-' : '__Host-';
@@ -32,5 +35,6 @@ export function authCookieNames(secure: boolean, domain?: string): AuthCookieNam
     accessToken: `${rootPrefix}access_token`,
     refreshToken: '__Secure-refresh_token',
     sessionHint: `${rootPrefix}has_session`,
+    mfaChallenge: '__Secure-mfa_challenge',
   };
 }

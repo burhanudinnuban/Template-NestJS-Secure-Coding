@@ -4,6 +4,7 @@ import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsIn,
   IsNotEmpty,
   IsOptional,
@@ -11,6 +12,7 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
+import { IsOptionalNotNull } from '../../../common/validation/optional.js';
 import { trim, trimLowercase } from '../../../common/validation/transformers.js';
 import { msg } from '../../../common/validation/validation-message.js';
 import { ALL_PERMISSIONS, type Permission } from '../permission-catalog.js';
@@ -53,4 +55,12 @@ export class CreateRoleDto {
   @ArrayUnique(msg('arrayUnique'))
   @IsIn(ALL_PERMISSIONS, msg('isIn', { each: true }))
   permissions: Permission[];
+
+  @ApiPropertyOptional({
+    default: false,
+    description: 'Users with this role get no permission until they set up two-factor auth',
+  })
+  @IsOptionalNotNull()
+  @IsBoolean(msg('isBoolean'))
+  mfaRequired?: boolean;
 }

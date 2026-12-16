@@ -22,6 +22,7 @@ export class AuthCookieService {
   readonly names: AuthCookieNames;
   private readonly cookieConfig: AppConfig['auth']['cookie'];
   private readonly refreshPath: string;
+  private readonly mfaChallengePath: string;
 
   constructor(
     private readonly adapterHost: HttpAdapterHost,
@@ -29,6 +30,7 @@ export class AuthCookieService {
   ) {
     this.cookieConfig = config.get('auth.cookie', { infer: true });
     this.refreshPath = `/${config.get('app.globalPrefix', { infer: true })}/v1/auth`;
+    this.mfaChallengePath = `${this.refreshPath}/login/mfa`;
     this.names = authCookieNames(this.cookieConfig.secure, this.cookieConfig.domain);
   }
 
@@ -53,6 +55,25 @@ export class AuthCookieService {
     this.write(response, this.names.sessionHint, '1', {
       path: '/',
       maxAge: tokens.refreshTokenExpiresIn,
+    });
+  }
+
+  readMfaChallenge(request: Request): string | undefined {
+    return getCookie(request, this.names.mfaChallenge);
+  }
+
+  setMfaChallengeCookie(response: unknown, token: string, maxAgeSeconds: number): void {
+    this.write(response, this.names.mfaChallenge, token, {
+      path: this.mfaChallengePath,
+      maxAge: maxAgeSeconds,
+      sameSite: 'strict',
+    });
+  }
+
+  clearMfaChallengeCookie(response: unknown): void {
+    this.clear(response, this.names.mfaChallenge, {
+      path: this.mfaChallengePath,
+      sameSite: 'strict',
     });
   }
 

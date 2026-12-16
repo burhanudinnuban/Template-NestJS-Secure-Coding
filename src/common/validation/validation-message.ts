@@ -26,6 +26,8 @@ export type ValidationMessageKey =
   | 'arrayMaxSize'
   | 'isObject'
   | 'isIpNetwork'
+  | 'isIP'
+  | 'isTimeZone'
   | 'isISO8601'
   | 'whitelistValidation';
 

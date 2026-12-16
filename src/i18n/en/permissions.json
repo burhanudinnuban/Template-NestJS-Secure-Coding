@@ -36,6 +36,19 @@
       "read": "View the audit log"
     }
   },
+  "analytics": {
+    "label": "API analytics",
+    "actions": {
+      "read": "View API traffic analytics (contains IP addresses & users)"
+    }
+  },
+  "security-alerts": {
+    "label": "Security alerts",
+    "actions": {
+      "read": "View security alerts",
+      "manage": "Acknowledge and resolve security alerts"
+    }
+  },
   "integrations": {
     "label": "Integrations",
     "actions": {

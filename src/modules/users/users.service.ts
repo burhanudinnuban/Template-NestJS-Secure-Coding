@@ -179,6 +179,37 @@ export class UsersService {
     );
   }
 
+  /**
+   * Turns off a user's two-factor authentication (lost phone + lost recovery codes). The
+   * user signs in with the password only and, if a role requires MFA, has to enrol again
+   * before getting any permission. Every session of the user is revoked.
+   */
+  async resetMfa(id: string, actor: AuthenticatedUser, meta: RequestMeta): Promise<void> {
+    // Own MFA is managed on the profile page (needs the password and a code).
+    if (id === actor.id) {
+      throw UserErrors.cannotResetOwnMfa();
+    }
+    const user = await this.getById(id);
+    assertWithinOwnPrivileges(actor, buildUserAccess(user.roles).permissions);
+    if (user.mfaEnabledAt === null) {
+      throw UserErrors.mfaNotEnabled();
+    }
+
+    await this.users.disableMfa(id);
+    await this.audit.record({
+      action: AuditAction.USER_MFA_RESET,
+      actorId: actor.id,
+      target: { type: 'user', id },
+      meta,
+    });
+    // The enrolment gate depends on MFA state: drop cached permissions.
+    await this.accessControl.invalidateAll();
+    await this.events.emitAsync(
+      UserEvents.ACCESS_CHANGED,
+      new UserAccessChangedEvent(id, 'mfa-reset'),
+    );
+  }
+
   /** Self-service profile update (`PATCH /auth/me`). Never touches roles or status. */
   async updateProfile(userId: string, dto: UpdateProfileDto, meta: RequestMeta): Promise<User> {
     const user = await this.getById(userId);
@@ -223,5 +254,38 @@ export class UsersService {
 
   updatePasswordHash(id: string, passwordHash: string): Promise<void> {
     return this.users.updatePasswordHash(id, passwordHash);
+  }
+
+  findMfaState(id: string): ReturnType<UsersRepository['findMfaState']> {
+    return this.users.findMfaState(id);
+  }
+
+  enableMfa(
+    id: string,
+    encryptedSecret: string,
+    usedStep: number,
+    codeHashes: string[],
+  ): Promise<boolean> {
+    return this.users.enableMfa(id, encryptedSecret, usedStep, codeHashes);
+  }
+
+  disableMfa(id: string): Promise<void> {
+    return this.users.disableMfa(id);
+  }
+
+  claimMfaStep(id: string, step: number): Promise<boolean> {
+    return this.users.claimMfaStep(id, step);
+  }
+
+  consumeRecoveryCode(id: string, codeHash: string): Promise<boolean> {
+    return this.users.consumeRecoveryCode(id, codeHash);
+  }
+
+  countRecoveryCodes(id: string): Promise<number> {
+    return this.users.countRecoveryCodes(id);
+  }
+
+  replaceRecoveryCodes(id: string, codeHashes: string[]): Promise<void> {
+    return this.users.replaceRecoveryCodes(id, codeHashes);
   }
 }

@@ -26,7 +26,11 @@ FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 
-RUN apk add --no-cache tini
+# The runtime only needs `node`: remove the package managers bundled with the base image
+# (smaller attack surface; their own dependencies are a common source of CVEs).
+RUN apk add --no-cache tini \
+ && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY --chown=node:node package.json ./package.json
 COPY --from=prod-deps --chown=node:node /app/node_modules ./node_modules

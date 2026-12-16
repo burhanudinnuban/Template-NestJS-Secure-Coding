@@ -1,0 +1,6 @@
+{
+  "errors": {
+    "required": "The security check is missing. Reload the page and try again.",
+    "invalid": "The security check failed or expired. Please try again."
+  }
+}

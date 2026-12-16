@@ -4,9 +4,11 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
 import { DEFAULT_API_VERSION } from '../common/versioning/api-version.js';
 import type { AppConfig } from '../config/configuration.js';
+import { RequestTrackingMiddleware } from '../modules/monitoring/request-tracking.middleware.js';
 
 /**
  * HTTP-level hardening, applied in this order:
+ *  0. Request tracking (analytics, security warnings) — sees every request
  *  1. Security headers (CSP, HSTS, X-Frame-Options, nosniff, ...)  — built into Nest 12
  *  2. CSRF protection based on Fetch Metadata / Origin             — built into Nest 12
  *  3. CORS allow-list
@@ -22,6 +24,10 @@ export function setupApp(app: NestExpressApplication): void {
 
   app.useLogger(app.get(Logger));
   app.set('trust proxy', appConfig.trustProxy);
+
+  // First middleware: measures every request (API analytics + security warning detector),
+  // including the ones rejected by the middleware below.
+  app.use(app.get(RequestTrackingMiddleware).handle);
 
   app.useSecurityHeaders({
     // A JSON API needs no scripts/styles. The relaxed default policy is only used when
@@ -48,6 +54,8 @@ export function setupApp(app: NestExpressApplication): void {
       'x-lang',
       'x-request-id',
       'idempotency-key',
+      // Proof-of-work CAPTCHA solution (modules/captcha).
+      'x-captcha',
     ],
     // deprecation/sunset/link: API versioning headers (see common/versioning).
     exposedHeaders: [

@@ -20,6 +20,8 @@ export class RoleResponseDto extends RoleSummaryDto {
   grantsAllPermissions: boolean;
   @ApiProperty({ type: [String], description: 'Effective permission codes' })
   permissions: string[];
+  @ApiProperty({ description: 'Users with this role must use two-factor authentication' })
+  mfaRequired: boolean;
   @ApiProperty({ description: 'Number of users with this role' }) userCount: number;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
   @ApiProperty({ type: String, format: 'date-time' }) updatedAt: Date;
@@ -30,6 +32,7 @@ export class RoleResponseDto extends RoleSummaryDto {
       isSystem: role.isSystem,
       grantsAllPermissions: grantsAllPermissions(role),
       permissions: effectivePermissionsOf(role),
+      mfaRequired: role.mfaRequired,
       userCount,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,

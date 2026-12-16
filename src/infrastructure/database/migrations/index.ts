@@ -3,9 +3,15 @@
 import { InitialSchema1795735370140 } from './1795735370140-InitialSchema.js';
 import { RbacAndMenus1797320237233 } from './1797320237233-RbacAndMenus.js';
 import { IpWhitelist1797389627361 } from './1797389627361-IpWhitelist.js';
+import { TwoFactorAuth1797405679668 } from './1797405679668-TwoFactorAuth.js';
+import { AuditIntegrity1797407858972 } from './1797407858972-AuditIntegrity.js';
+import { Monitoring1797408265585 } from './1797408265585-Monitoring.js';
 
 export const MIGRATIONS = [
   InitialSchema1795735370140,
   RbacAndMenus1797320237233,
   IpWhitelist1797389627361,
+  TwoFactorAuth1797405679668,
+  AuditIntegrity1797407858972,
+  Monitoring1797408265585,
 ];

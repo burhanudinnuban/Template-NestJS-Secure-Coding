@@ -76,6 +76,10 @@ export class AllExceptionsFilter implements ExceptionFilter {
       body.debug = { name: exception.name, message: exception.message, stack: exception.stack };
     }
 
+    // For the request tracker (analytics, security warnings): e.g. IP_NOT_ALLOWED vs. FORBIDDEN.
+    if (typeof response === 'object' && response !== null && 'locals' in response) {
+      (response.locals as Record<string, unknown>).errorCode = resolved.code;
+    }
     this.adapterHost.httpAdapter.reply(response, body, resolved.status);
   }
 

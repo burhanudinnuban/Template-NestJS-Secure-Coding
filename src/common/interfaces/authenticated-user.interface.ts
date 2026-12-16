@@ -10,4 +10,8 @@ export interface AuthenticatedUser {
    * for object-level rules inside a service, `user.permissions.includes(...)`.
    */
   permissions: readonly string[];
+  /** A role of the user requires two-factor authentication. */
+  mfaRequired?: boolean;
+  /** Two-factor authentication is required but not set up: `permissions` is empty until then. */
+  mfaEnrollmentRequired?: boolean;
 }

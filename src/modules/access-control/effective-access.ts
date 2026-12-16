@@ -8,9 +8,13 @@ import { SystemRoles } from './system-roles.js';
 export interface UserAccess {
   roles: string[];
   permissions: Permission[];
+  /** At least one role requires two-factor authentication. */
+  mfaRequired: boolean;
+  /** MFA is required but not set up yet: `permissions` is empty until the user enrols. */
+  mfaEnrollmentRequired: boolean;
 }
 
-type RoleLike = Pick<Role, 'code' | 'permissions'>;
+type RoleLike = Pick<Role, 'code' | 'permissions'> & Partial<Pick<Role, 'mfaRequired'>>;
 
 /** The `admin` system role always has every permission (see `system-roles.ts`). */
 export function grantsAllPermissions(role: Pick<Role, 'code'>): boolean {
@@ -33,7 +37,25 @@ export function buildUserAccess(roles: readonly RoleLike[]): UserAccess {
   return {
     roles: roles.map((role) => role.code).sort(),
     permissions: [...permissions].sort(),
+    mfaRequired: roles.some((role) => role.mfaRequired === true),
+    mfaEnrollmentRequired: false,
   };
+}
+
+/**
+ * Withholds EVERY permission while a role requires two-factor authentication that the user
+ * has not set up yet. Only `@Authenticated()` routes (profile, MFA enrolment, sign out)
+ * remain usable, so the user can enrol but cannot do anything privileged before that.
+ *
+ * Applied only when resolving a user's own access per request. Privilege-containment checks
+ * (`assertWithinOwnPrivileges`) must keep using `buildUserAccess()` — the permissions the
+ * roles grant — or a not-yet-enrolled administrator would look powerless and editable.
+ */
+export function enforceMfaEnrollment(access: UserAccess, mfaEnabled: boolean): UserAccess {
+  if (!access.mfaRequired || mfaEnabled) {
+    return access;
+  }
+  return { ...access, permissions: [], mfaEnrollmentRequired: true };
 }
 
 /**

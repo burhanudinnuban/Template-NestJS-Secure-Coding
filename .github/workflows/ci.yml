@@ -1,4 +1,6 @@
 # Quality & security gate. Every pull request must pass all jobs before merge.
+# Third-party actions are pinned to a full commit SHA (a moved tag cannot inject code);
+# Dependabot keeps the pins and the version comments up to date.
 name: CI
 
 on:
@@ -18,8 +20,10 @@ jobs:
     name: Lint, typecheck, unit test, build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -36,10 +40,11 @@ jobs:
     name: Dependency & secret scanning
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -51,22 +56,26 @@ jobs:
       - run: npm audit signatures --omit=dev
       # Software bill of materials (CycloneDX) for vulnerability tracking after release.
       - run: npm sbom --sbom-format cyclonedx --omit dev > sbom.cdx.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: sbom
           path: sbom.cdx.json
       # Detects committed secrets (keys, passwords, tokens).
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Required only for repositories owned by a GitHub organization (free key: gitleaks.io).
+          GITLEAKS_LICENSE: ${{ secrets.GITLEAKS_LICENSE }}
 
   e2e:
     name: End-to-end (PostgreSQL, Redis, MinIO)
     runs-on: ubuntu-latest
     needs: quality
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -79,6 +88,8 @@ jobs:
               -e "s|^STORAGE_SECRET_KEY=.*|STORAGE_SECRET_KEY=$(gen)|" \
               -e "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(gen)|" \
               -e "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$(gen)|" \
+              -e "s|^MFA_ENCRYPTION_KEY=.*|MFA_ENCRYPTION_KEY=$(gen)|" \
+              -e "s|^AUDIT_INTEGRITY_KEY=.*|AUDIT_INTEGRITY_KEY=$(gen)|" \
               .env.example > .env
       - run: docker compose up -d --wait postgres redis
       - run: docker compose up -d minio
@@ -86,3 +97,20 @@ jobs:
       - run: npm run migration:run
       - run: npm run seed
       - run: npm run test:e2e
+
+  container:
+    name: Container image scan (OS packages & dependencies)
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t secure-backend:ci .
+      # Fails on fixable HIGH/CRITICAL CVEs in the runtime image (Alpine packages + node_modules).
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: secure-backend:ci
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

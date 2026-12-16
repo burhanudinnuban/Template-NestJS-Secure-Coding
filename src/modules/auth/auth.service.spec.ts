@@ -9,7 +9,9 @@ import type { AuditService } from '../audit/audit.service.js';
 import type { User } from '../users/entities/user.entity.js';
 import type { UsersService } from '../users/users.service.js';
 import { AuthEvents } from './auth.events.js';
-import { AuthService } from './auth.service.js';
+import { AuthService, type AuthResult, type LoginResult } from './auth.service.js';
+import type { MfaChallengeService } from './mfa/mfa-challenge.service.js';
+import type { MfaService } from './mfa/mfa.service.js';
 import type { LoginAttemptService } from './services/login-attempt.service.js';
 import type { PasswordResetService } from './services/password-reset.service.js';
 import type { SessionService } from './services/session.service.js';
@@ -26,6 +28,18 @@ const activeUser = {
   roles: [],
   isActive: true,
 } as unknown as User;
+
+const mfaUser = { ...activeUser, mfaEnabledAt: new Date('2026-01-01T00:00:00Z') } as User;
+
+const challenge = { userId: 'user-1', email: 'budi@example.com', epoch: 0 };
+
+/** Narrows a login result to a completed sign-in (fails the test otherwise). */
+function asSession(result: LoginResult): AuthResult {
+  if ('mfaRequired' in result) {
+    throw new Error('expected a session, got an MFA challenge');
+  }
+  return result;
+}
 
 const actor: AuthenticatedUser = {
   id: 'user-1',
@@ -72,6 +86,14 @@ function setup() {
     createToken: vi.fn().mockResolvedValue('reset-token'),
     consume: vi.fn(),
   };
+  const mfa = { verifyCode: vi.fn() };
+  const mfaChallenges = {
+    create: vi.fn().mockResolvedValue({ token: 'challenge-token', expiresInSeconds: 300 }),
+    find: vi.fn(),
+    registerFailure: vi.fn(),
+    consume: vi.fn().mockResolvedValue(true),
+    discard: vi.fn(),
+  };
   const accessControl = {
     getUserAccess: vi.fn().mockResolvedValue({ roles: ['user'], permissions: [] }),
   };
@@ -86,6 +108,8 @@ function setup() {
     sessionService as unknown as SessionService,
     loginAttempts as unknown as LoginAttemptService,
     passwordReset as unknown as PasswordResetService,
+    mfa as unknown as MfaService,
+    mfaChallenges as unknown as MfaChallengeService,
     accessControl as unknown as AccessControlService,
     audit as unknown as AuditService,
     events as unknown as EventEmitter2,
@@ -98,6 +122,8 @@ function setup() {
     sessionService,
     loginAttempts,
     passwordReset,
+    mfa,
+    mfaChallenges,
     accessControl,
     audit,
     events,
@@ -106,13 +132,157 @@ function setup() {
 }
 
 describe('AuthService', () => {
+  describe('two-factor login', () => {
+    it('asks for the second factor instead of creating a session', async () => {
+      const {
+        service,
+        usersService,
+        passwordHasher,
+        loginAttempts,
+        sessionService,
+        mfaChallenges,
+      } = setup();
+      usersService.findByEmailWithPassword.mockResolvedValue(mfaUser);
+      passwordHasher.verify.mockResolvedValue(true);
+
+      const result = await service.login({ email: mfaUser.email, password: 'secret' }, meta);
+
+      expect(result).toEqual({
+        mfaRequired: true,
+        challengeToken: 'challenge-token',
+        expiresInSeconds: 300,
+      });
+      expect(mfaChallenges.create).toHaveBeenCalledWith(challenge);
+      expect(sessionService.create).not.toHaveBeenCalled();
+      // Password and code guesses share the lockout budget: not reset yet.
+      expect(loginAttempts.reset).not.toHaveBeenCalled();
+    });
+
+    it('rejects an unknown or expired challenge', async () => {
+      const { service, mfaChallenges, mfa } = setup();
+      mfaChallenges.find.mockResolvedValue(null);
+
+      await expect(service.verifyMfaLogin('nope', '123456', meta)).rejects.toMatchObject({
+        code: 'AUTH_MFA_CHALLENGE_EXPIRED',
+      });
+      await expect(service.verifyMfaLogin(undefined, '123456', meta)).rejects.toMatchObject({
+        code: 'AUTH_MFA_CHALLENGE_EXPIRED',
+      });
+      expect(mfa.verifyCode).not.toHaveBeenCalled();
+    });
+
+    it('counts a wrong code against the challenge and the account', async () => {
+      const { service, usersService, mfaChallenges, mfa, loginAttempts, sessionService, audit } =
+        setup();
+      mfaChallenges.find.mockResolvedValue(challenge);
+      usersService.findById.mockResolvedValue(mfaUser);
+      mfa.verifyCode.mockResolvedValue(null);
+
+      await expect(service.verifyMfaLogin('tok', '000000', meta)).rejects.toMatchObject({
+        code: 'AUTH_MFA_INVALID_CODE',
+      });
+      expect(loginAttempts.registerAttempt).toHaveBeenCalledWith('budi@example.com');
+      expect(mfaChallenges.registerFailure).toHaveBeenCalledWith('tok');
+      expect(mfaChallenges.consume).not.toHaveBeenCalled();
+      expect(sessionService.create).not.toHaveBeenCalled();
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: AuditAction.AUTH_MFA_FAILED, actorId: 'user-1' }),
+      );
+    });
+
+    it('signs in with a valid code and resets the attempt counter', async () => {
+      const { service, usersService, mfaChallenges, mfa, loginAttempts, sessionService, audit } =
+        setup();
+      mfaChallenges.find.mockResolvedValue(challenge);
+      usersService.findById.mockResolvedValue(mfaUser);
+      mfa.verifyCode.mockResolvedValue('totp');
+
+      const result = await service.verifyMfaLogin('tok', '123456', meta);
+
+      expect(result.tokens).toMatchObject({ accessToken: 'access', refreshToken: 'refresh' });
+      expect(mfaChallenges.consume).toHaveBeenCalledWith('tok');
+      expect(sessionService.create).toHaveBeenCalledWith('user-1', meta);
+      expect(loginAttempts.reset).toHaveBeenCalledWith('budi@example.com');
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: AuditAction.AUTH_LOGIN_SUCCESS,
+          metadata: expect.objectContaining({ mfa: 'totp' }) as unknown,
+        }),
+      );
+    });
+
+    it('audits the use of a recovery code', async () => {
+      const { service, usersService, mfaChallenges, mfa, audit } = setup();
+      mfaChallenges.find.mockResolvedValue(challenge);
+      usersService.findById.mockResolvedValue(mfaUser);
+      mfa.verifyCode.mockResolvedValue('recovery-code');
+
+      await service.verifyMfaLogin('tok', 'ABCDE-FGHIJ', meta);
+
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({ action: AuditAction.AUTH_MFA_RECOVERY_CODE_USED }),
+      );
+    });
+
+    it('lets only one of two parallel valid requests win', async () => {
+      const { service, usersService, mfaChallenges, mfa, sessionService } = setup();
+      mfaChallenges.find.mockResolvedValue(challenge);
+      usersService.findById.mockResolvedValue(mfaUser);
+      mfa.verifyCode.mockResolvedValue('totp');
+      mfaChallenges.consume.mockResolvedValue(false);
+
+      await expect(service.verifyMfaLogin('tok', '123456', meta)).rejects.toMatchObject({
+        code: 'AUTH_MFA_CHALLENGE_EXPIRED',
+      });
+      expect(sessionService.create).not.toHaveBeenCalled();
+    });
+
+    it('ends the challenge when the account is locked', async () => {
+      const { service, mfaChallenges, loginAttempts, mfa } = setup();
+      mfaChallenges.find.mockResolvedValue(challenge);
+      loginAttempts.registerAttempt.mockResolvedValue({ allowed: false, retryAfterSeconds: 60 });
+
+      await expect(service.verifyMfaLogin('tok', '123456', meta)).rejects.toMatchObject({
+        code: 'AUTH_ACCOUNT_LOCKED',
+      });
+      expect(mfaChallenges.discard).toHaveBeenCalledWith('tok');
+      expect(mfa.verifyCode).not.toHaveBeenCalled();
+    });
+
+    it('ends the challenge when MFA was reset or the account deactivated meanwhile', async () => {
+      const { service, usersService, mfaChallenges, mfa } = setup();
+      mfaChallenges.find.mockResolvedValue(challenge);
+
+      for (const user of [activeUser, { ...mfaUser, isActive: false }, null]) {
+        usersService.findById.mockResolvedValue(user);
+        await expect(service.verifyMfaLogin('tok', '123456', meta)).rejects.toMatchObject({
+          code: 'AUTH_MFA_CHALLENGE_EXPIRED',
+        });
+      }
+      expect(mfaChallenges.discard).toHaveBeenCalledTimes(3);
+      expect(mfa.verifyCode).not.toHaveBeenCalled();
+    });
+
+    it('restarts every session after MFA is enabled', async () => {
+      const { service, usersService, sessionService } = setup();
+      usersService.findById.mockResolvedValue(mfaUser);
+
+      const result = await service.restartSessionsAfterMfaEnabled(actor, meta);
+
+      expect(sessionService.revokeAllForUser).toHaveBeenCalledWith('user-1');
+      expect(sessionService.create).toHaveBeenCalledWith('user-1', meta);
+      expect(result.tokens).toMatchObject({ accessToken: 'access' });
+    });
+  });
   describe('login', () => {
     it('logs in with valid credentials and creates a session', async () => {
       const { service, usersService, passwordHasher, loginAttempts, audit } = setup();
       usersService.findByEmailWithPassword.mockResolvedValue(activeUser);
       passwordHasher.verify.mockResolvedValue(true);
 
-      const result = await service.login({ email: 'Budi@Example.com', password: 'secret' }, meta);
+      const result = asSession(
+        await service.login({ email: 'Budi@Example.com', password: 'secret' }, meta),
+      );
 
       expect(result.tokens).toMatchObject({ accessToken: 'access', refreshToken: 'refresh' });
       expect(result.access).toEqual({ roles: ['user'], permissions: [] });

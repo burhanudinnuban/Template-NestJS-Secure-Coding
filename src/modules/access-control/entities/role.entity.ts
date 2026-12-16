@@ -30,6 +30,13 @@ export class Role extends AppBaseEntity {
   permissions: string[];
 
   /**
+   * Users with this role must use two-factor authentication: until they enrol, they get NO
+   * permission at all (see `enforceMfaEnrollment`). On by default for the `admin` role.
+   */
+  @Column({ name: 'mfa_required', type: 'boolean', default: false })
+  mfaRequired: boolean;
+
+  /**
    * Inverse side of `User.roles`. Never loaded — it exists so the database REFUSES to delete
    * a role that is still assigned to a user (`ON DELETE RESTRICT` on `user_roles.role_id`).
    * The target is given by name to avoid a runtime import cycle between the two entities.

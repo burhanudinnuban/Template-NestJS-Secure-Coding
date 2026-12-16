@@ -10,6 +10,8 @@ import { sha256 } from '../../common/security/crypto.util.js';
 import { sanitizeFileName } from '../../common/security/file-name.util.js';
 import { isSignatureMatchingMimeType } from '../../common/security/file-signature.util.js';
 import type { AppConfig } from '../../config/configuration.js';
+import type { ScanVerdict } from '../../infrastructure/malware-scan/clamav.client.js';
+import { MalwareScannerService } from '../../infrastructure/malware-scan/malware-scanner.service.js';
 import {
   StorageObjectNotFoundError,
   StorageService,
@@ -31,6 +33,7 @@ export class FilesService {
     private readonly files: FilesRepository,
     private readonly storage: StorageService,
     private readonly audit: AuditService,
+    private readonly scanner: MalwareScannerService,
     config: ConfigService<AppConfig, true>,
   ) {
     this.uploadConfig = config.get('upload', { infer: true });
@@ -41,7 +44,8 @@ export class FilesService {
    *  1. size limit           (also enforced earlier by Multer)
    *  2. MIME allow-list      (configurable via UPLOAD_ALLOWED_MIME_TYPES)
    *  3. magic-number check   (the content must really be what the client claims)
-   *  4. server-generated key (no path traversal, no overwriting other files)
+   *  4. antivirus scan       (ClamAV, fail closed — see MALWARE_SCAN_ENABLED)
+   *  5. server-generated key (no path traversal, no overwriting other files)
    */
   async upload(
     file: UploadedFileInput | undefined,
@@ -52,6 +56,7 @@ export class FilesService {
       throw FileErrors.required();
     }
     this.assertFileIsAllowed(file);
+    await this.assertNoMalware(file, actor, meta);
 
     const now = new Date();
     const month = String(now.getUTCMonth() + 1).padStart(2, '0');
@@ -142,6 +147,44 @@ export class FilesService {
       target: { type: 'file', id: file.id },
       meta,
     });
+  }
+
+  /**
+   * Antivirus scan before anything is stored. No verdict (scanner down, timeout, file above
+   * clamd's StreamMaxLength) means no upload: fail closed.
+   */
+  private async assertNoMalware(
+    file: UploadedFileInput,
+    actor: AuthenticatedUser,
+    meta: RequestMeta,
+  ): Promise<void> {
+    if (!this.scanner.enabled) {
+      return;
+    }
+    let verdict: ScanVerdict;
+    try {
+      verdict = await this.scanner.scan(file.buffer);
+    } catch (error) {
+      this.logger.error({ err: error }, 'Malware scan failed: upload rejected (fail closed)');
+      throw FileErrors.scanUnavailable();
+    }
+    if (verdict.clean) {
+      return;
+    }
+    // The signature name goes to the audit trail (and the security alerts), not to the client.
+    await this.audit.record({
+      action: AuditAction.FILE_MALWARE_DETECTED,
+      actorId: actor.id,
+      meta,
+      metadata: {
+        signature: verdict.signature,
+        originalName: sanitizeFileName(file.originalname),
+        mimeType: file.mimetype,
+        sizeBytes: file.size,
+        checksumSha256: sha256(file.buffer),
+      },
+    });
+    throw FileErrors.malwareDetected();
   }
 
   /**

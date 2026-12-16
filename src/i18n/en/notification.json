@@ -6,5 +6,9 @@
   "passwordReset": {
     "subject": "Reset your password",
     "body": "Hello {name}, we received a request to reset the password of your account. Open this link within {minutes} minutes to choose a new password:\n{link}\n\nIf you did not ask for this, ignore this e-mail — your password has not changed."
+  },
+  "securityAlert": {
+    "subject": "[{severity}] Security alert: {rule}",
+    "body": "Suspicious activity detected ({rule}) for {subject}. Review it on the Security Alerts page. ID: {id}"
   }
 }

@@ -17,6 +17,7 @@ function setup() {
   };
   const roles = {
     findByUserId: vi.fn().mockResolvedValue([{ code: 'user', permissions: ['files.read'] }]),
+    isMfaEnabledForUser: vi.fn().mockResolvedValue(false),
   };
   const service = new AccessControlService(
     redis as unknown as Redis,
@@ -32,7 +33,12 @@ describe('AccessControlService', () => {
     await service.getUserAccess('u1');
     const access = await service.getUserAccess('u1');
 
-    expect(access).toEqual({ roles: ['user'], permissions: ['files.read'] });
+    expect(access).toEqual({
+      roles: ['user'],
+      permissions: ['files.read'],
+      mfaRequired: false,
+      mfaEnrollmentRequired: false,
+    });
     expect(roles.findByUserId).toHaveBeenCalledTimes(1);
   });
 
@@ -43,7 +49,12 @@ describe('AccessControlService', () => {
     roles.findByUserId.mockResolvedValue([{ code: 'user', permissions: [] }]);
     await service.invalidateAll();
 
-    expect(await service.getUserAccess('u1')).toEqual({ roles: ['user'], permissions: [] });
+    expect(await service.getUserAccess('u1')).toEqual({
+      roles: ['user'],
+      permissions: [],
+      mfaRequired: false,
+      mfaEnrollmentRequired: false,
+    });
     expect(roles.findByUserId).toHaveBeenCalledTimes(2);
   });
 
@@ -53,6 +64,36 @@ describe('AccessControlService', () => {
 
     await service.getUserAccess('u1');
 
+    expect(roles.findByUserId).toHaveBeenCalledTimes(1);
+  });
+
+  it('withholds every permission until a required MFA enrolment is done', async () => {
+    const { service, roles } = setup();
+    roles.findByUserId.mockResolvedValue([{ code: 'admin', permissions: [], mfaRequired: true }]);
+
+    const before = await service.getUserAccess('u1');
+    expect(before.permissions).toEqual([]);
+    expect(before.mfaEnrollmentRequired).toBe(true);
+
+    roles.isMfaEnabledForUser.mockResolvedValue(true);
+    await service.invalidateAll();
+    const after = await service.getUserAccess('u1');
+    expect(after.permissions.length).toBeGreaterThan(0);
+    expect(after.mfaEnrollmentRequired).toBe(false);
+  });
+
+  it('never trusts a cached entry that grants permissions to a user who must enrol', async () => {
+    const { service, roles, store } = setup();
+    await service.getUserAccess('u1');
+    const key = 'rbac:user-access:u1';
+    const entry = JSON.parse(store.get(key) ?? '{}') as {
+      access: { permissions: string[]; mfaEnrollmentRequired: boolean };
+    };
+    entry.access.permissions = ['roles.manage'];
+    entry.access.mfaEnrollmentRequired = true;
+    store.set(key, JSON.stringify(entry));
+
+    expect((await service.getUserAccess('u1')).permissions).toEqual([]);
     expect(roles.findByUserId).toHaveBeenCalledTimes(1);
   });
 });

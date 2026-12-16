@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { Redis } from 'ioredis';
 import { sha256 } from '../../common/security/crypto.util.js';
 import { InjectRedis } from '../../infrastructure/redis/redis.constants.js';
-import { buildUserAccess, type UserAccess } from './effective-access.js';
+import { buildUserAccess, enforceMfaEnrollment, type UserAccess } from './effective-access.js';
 import { ALL_PERMISSIONS, isPermission } from './permission-catalog.js';
 import { RolesRepository } from './roles.repository.js';
 
@@ -42,7 +42,11 @@ export class AccessControlService {
       return hit;
     }
 
-    const access = buildUserAccess(await this.roles.findByUserId(userId));
+    const [roles, mfaEnabled] = await Promise.all([
+      this.roles.findByUserId(userId),
+      this.roles.isMfaEnabledForUser(userId),
+    ]);
+    const access = enforceMfaEnrollment(buildUserAccess(roles), mfaEnabled);
     const entry: CachedAccess = { version: currentVersion, access };
     await this.redis.set(this.cacheKey(userId), JSON.stringify(entry), 'EX', CACHE_TTL_SECONDS);
     return access;
@@ -50,7 +54,8 @@ export class AccessControlService {
 
   /**
    * Call after EVERY change that affects permissions: role created/edited/deleted,
-   * roles of a user changed. Takes effect on the next request of every user.
+   * roles of a user changed, two-factor authentication enabled/disabled/reset.
+   * Takes effect on the next request of every user.
    */
   async invalidateAll(): Promise<void> {
     await this.redis.incr(VERSION_KEY);
@@ -62,13 +67,20 @@ export class AccessControlService {
       if (
         entry.version !== expectedVersion ||
         !Array.isArray(entry.access?.roles) ||
-        !Array.isArray(entry.access.permissions)
+        !Array.isArray(entry.access.permissions) ||
+        typeof entry.access.mfaRequired !== 'boolean' ||
+        typeof entry.access.mfaEnrollmentRequired !== 'boolean'
       ) {
         return null;
       }
       return {
         roles: entry.access.roles,
-        permissions: entry.access.permissions.filter(isPermission),
+        // A corrupt entry can never grant permissions to a user who still has to enrol.
+        permissions: entry.access.mfaEnrollmentRequired
+          ? []
+          : entry.access.permissions.filter(isPermission),
+        mfaRequired: entry.access.mfaRequired,
+        mfaEnrollmentRequired: entry.access.mfaEnrollmentRequired,
       };
     } catch {
       this.logger.warn('Ignoring a corrupt access cache entry');

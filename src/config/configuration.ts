@@ -59,6 +59,13 @@ export function buildConfiguration(env: Env) {
       maxFileSizeBytes: Math.floor(env.UPLOAD_MAX_FILE_SIZE_MB * 1024 * 1024),
       allowedMimeTypes: env.UPLOAD_ALLOWED_MIME_TYPES,
     },
+    /** Antivirus scan of uploads (ClamAV). Secure by default: on in production. */
+    malwareScan: {
+      enabled: env.MALWARE_SCAN_ENABLED ?? env.NODE_ENV === 'production',
+      host: env.CLAMAV_HOST,
+      port: env.CLAMAV_PORT,
+      timeoutMs: env.CLAMAV_TIMEOUT_MS,
+    },
     auth: {
       accessSecret: env.JWT_ACCESS_SECRET,
       refreshSecret: env.JWT_REFRESH_SECRET,
@@ -73,6 +80,26 @@ export function buildConfiguration(env: Env) {
         domain: env.COOKIE_DOMAIN,
         sameSite: env.COOKIE_SAME_SITE,
       },
+      mfa: {
+        /**
+         * Input key material only — MfaCryptoService derives separate keys from it (HKDF), so
+         * the development fallback never reuses the JWT secret itself as a key.
+         */
+        keyMaterial: env.MFA_ENCRYPTION_KEY ?? env.JWT_ACCESS_SECRET,
+        issuer: env.MFA_ISSUER ?? env.APP_NAME,
+      },
+    },
+    /** Proof-of-work CAPTCHA (modules/captcha). */
+    captcha: {
+      enabled: env.CAPTCHA_ENABLED,
+      maxNumber: env.CAPTCHA_MAX_NUMBER,
+      ttlSeconds: env.CAPTCHA_TTL_SECONDS,
+      /**
+       * Input key material only: the challenge-signing key is derived from it with HKDF (own
+       * purpose label), so it never equals the JWT secret. Challenges live minutes, so no
+       * separate secret has to be managed; rotating JWT_ACCESS_SECRET only voids open ones.
+       */
+      keyMaterial: env.JWT_ACCESS_SECRET,
     },
     throttle: {
       ttlMs: env.THROTTLE_TTL_SECONDS * 1000,
@@ -82,6 +109,18 @@ export function buildConfiguration(env: Env) {
       enabled: env.IP_WHITELIST_ENABLED,
       /** Always allowed, cannot be changed at runtime (validated in env.schema.ts). */
       master: env.IP_WHITELIST_MASTER ?? LOOPBACK_ADDRESSES,
+    },
+    monitoring: {
+      /** Input key material for the audit HMAC chain (a separate key is derived with HKDF). */
+      auditKeyMaterial: env.AUDIT_INTEGRITY_KEY ?? env.JWT_ACCESS_SECRET,
+      analytics: {
+        enabled: env.ANALYTICS_ENABLED,
+        retentionDays: env.ANALYTICS_RETENTION_DAYS,
+      },
+      alerts: {
+        enabled: env.SECURITY_ALERTS_ENABLED,
+        recipient: env.SECURITY_ALERT_RECIPIENT ?? null,
+      },
     },
     /** Security policy for every outbound call (per-integration settings live with the integration). */
     outbound: {

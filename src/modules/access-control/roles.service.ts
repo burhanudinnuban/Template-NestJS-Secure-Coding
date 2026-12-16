@@ -108,6 +108,7 @@ export class RolesService {
           description: dto.description ?? null,
           isSystem: false,
           permissions: [...dto.permissions].sort(),
+          mfaRequired: dto.mfaRequired ?? false,
         }),
       );
     } catch (error) {
@@ -123,7 +124,7 @@ export class RolesService {
       actorId: actor.id,
       target: { type: 'role', id: role.id },
       meta,
-      metadata: { code: role.code, permissions: role.permissions },
+      metadata: { code: role.code, permissions: role.permissions, mfaRequired: role.mfaRequired },
     });
     await this.afterChange();
     return role;
@@ -152,6 +153,9 @@ export class RolesService {
     }
     if (dto.description !== undefined) {
       role.description = dto.description === '' ? null : dto.description;
+    }
+    if (dto.mfaRequired !== undefined) {
+      role.mfaRequired = dto.mfaRequired;
     }
     const saved = await this.roles.save(role);
 

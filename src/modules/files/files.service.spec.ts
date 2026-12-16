@@ -2,7 +2,9 @@ import type { ConfigService } from '@nestjs/config';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
 import type { AppConfig } from '../../config/configuration.js';
+import type { MalwareScannerService } from '../../infrastructure/malware-scan/malware-scanner.service.js';
 import type { StorageService } from '../../infrastructure/storage/storage.service.js';
+import { AuditAction } from '../audit/audit-action.enum.js';
 import type { AuditService } from '../audit/audit.service.js';
 import type { StoredFile } from './entities/stored-file.entity.js';
 import type { FilesRepository } from './files.repository.js';
@@ -32,7 +34,7 @@ const admin: AuthenticatedUser = {
 
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
 
-function setup() {
+function setup({ scanEnabled = false } = {}) {
   const repository = {
     findById: vi.fn(),
     findPaginated: vi.fn().mockResolvedValue([[], 0]),
@@ -41,6 +43,7 @@ function setup() {
   };
   const storage = { putObject: vi.fn(), getObject: vi.fn(), deleteObject: vi.fn() };
   const audit = { record: vi.fn() };
+  const scanner = { enabled: scanEnabled, scan: vi.fn().mockResolvedValue({ clean: true }) };
   const config = {
     get: vi.fn().mockReturnValue({
       maxFileSizeBytes: 1024,
@@ -51,12 +54,84 @@ function setup() {
     repository as unknown as FilesRepository,
     storage as unknown as StorageService,
     audit as unknown as AuditService,
+    scanner as unknown as MalwareScannerService,
     config as unknown as ConfigService<AppConfig, true>,
   );
-  return { service, repository, storage };
+  return { service, repository, storage, audit, scanner };
 }
 
+const pngUpload = {
+  originalname: 'photo.png',
+  mimetype: 'image/png',
+  size: 10,
+  buffer: PNG_BYTES,
+};
+
 describe('FilesService', () => {
+  describe('antivirus scan', () => {
+    it('stores the file only after a clean verdict', async () => {
+      const { service, storage, scanner } = setup({ scanEnabled: true });
+
+      await service.upload(pngUpload, owner, meta);
+
+      expect(scanner.scan).toHaveBeenCalledWith(PNG_BYTES);
+      expect(storage.putObject).toHaveBeenCalledTimes(1);
+    });
+
+    it('rejects malware, stores nothing and records the detection', async () => {
+      const { service, storage, repository, audit, scanner } = setup({ scanEnabled: true });
+      scanner.scan.mockResolvedValueOnce({ clean: false, signature: 'Win.Test.EICAR_HDB-1' });
+
+      await expect(service.upload(pngUpload, owner, meta)).rejects.toMatchObject({
+        code: 'FILE_MALWARE_DETECTED',
+      });
+
+      expect(storage.putObject).not.toHaveBeenCalled();
+      expect(repository.save).not.toHaveBeenCalled();
+      expect(audit.record).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: AuditAction.FILE_MALWARE_DETECTED,
+          actorId: owner.id,
+          metadata: expect.objectContaining({
+            signature: 'Win.Test.EICAR_HDB-1',
+            originalName: 'photo.png',
+          }) as unknown,
+        }),
+      );
+    });
+
+    it('fails closed when the scanner gives no verdict', async () => {
+      const { service, storage, audit, scanner } = setup({ scanEnabled: true });
+      scanner.scan.mockRejectedValueOnce(new Error('clamd unreachable'));
+
+      await expect(service.upload(pngUpload, owner, meta)).rejects.toMatchObject({
+        code: 'FILE_SCAN_UNAVAILABLE',
+      });
+
+      expect(storage.putObject).not.toHaveBeenCalled();
+      expect(audit.record).not.toHaveBeenCalled();
+    });
+
+    it('skips the scan when it is turned off', async () => {
+      const { service, storage, scanner } = setup({ scanEnabled: false });
+
+      await service.upload(pngUpload, owner, meta);
+
+      expect(scanner.scan).not.toHaveBeenCalled();
+      expect(storage.putObject).toHaveBeenCalledTimes(1);
+    });
+
+    it('checks the type before spending a scan on the file', async () => {
+      const { service, scanner } = setup({ scanEnabled: true });
+
+      await expect(
+        service.upload({ ...pngUpload, mimetype: 'application/x-msdownload' }, owner, meta),
+      ).rejects.toMatchObject({ code: 'FILE_TYPE_NOT_ALLOWED' });
+
+      expect(scanner.scan).not.toHaveBeenCalled();
+    });
+  });
+
   describe('upload', () => {
     it('stores a valid file under a server-generated key', async () => {
       const { service, storage, repository } = setup();

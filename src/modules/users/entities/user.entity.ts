@@ -37,4 +37,28 @@ export class User extends SoftDeletableEntity {
 
   @Column({ name: 'last_login_at', type: 'timestamptz', nullable: true })
   lastLoginAt: Date | null;
+
+  // ---------- Two-factor authentication (TOTP) ----------
+
+  /** When the user enrolled an authenticator app; `null` = two-factor authentication is off. */
+  @Column({ name: 'mfa_enabled_at', type: 'timestamptz', nullable: true })
+  mfaEnabledAt: Date | null;
+
+  /** TOTP secret, encrypted with MfaCryptoService. `select: false` -> loaded only on purpose. */
+  @Column({ name: 'mfa_secret', type: 'varchar', length: 255, nullable: true, select: false })
+  mfaSecret: string | null;
+
+  /** Last accepted TOTP time step: a code can never be used twice (replay protection). */
+  @Column({ name: 'mfa_last_used_step', type: 'integer', nullable: true, select: false })
+  mfaLastUsedStep: number | null;
+
+  /** HMACs of the recovery codes that are still unused. */
+  @Column({
+    name: 'mfa_recovery_codes',
+    type: 'text',
+    array: true,
+    default: () => "'{}'",
+    select: false,
+  })
+  mfaRecoveryCodes: string[];
 }

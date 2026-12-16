@@ -50,6 +50,7 @@ function setup(existing: User = target([userRole])) {
     create: vi.fn((data: Partial<User>) => data),
     save: vi.fn((data: Partial<User>) => Promise.resolve({ id: 'new-user', ...data })),
     softDelete: vi.fn(),
+    disableMfa: vi.fn(),
   };
   const passwordHasher = { hash: vi.fn().mockResolvedValue('hash') };
   const roles = {
@@ -138,5 +139,48 @@ describe('UsersService (RBAC)', () => {
 
     expect(repository.save).toHaveBeenCalledWith(expect.objectContaining({ roles: [] }));
     expect(repository.softDelete).toHaveBeenCalledWith('target-1');
+  });
+});
+
+describe('UsersService.resetMfa', () => {
+  const enrolled = (roles: Role[]): User => ({ ...target(roles), mfaEnabledAt: new Date() });
+
+  it('turns MFA off, drops cached permissions and revokes every session', async () => {
+    const { service, repository, accessControl, events } = setup(enrolled([userRole]));
+
+    await service.resetMfa('target-1', admin, meta);
+
+    expect(repository.disableMfa).toHaveBeenCalledWith('target-1');
+    expect(accessControl.invalidateAll).toHaveBeenCalled();
+    expect(events.emitAsync).toHaveBeenCalledWith(
+      UserEvents.ACCESS_CHANGED,
+      expect.objectContaining({ userId: 'target-1', reason: 'mfa-reset' }),
+    );
+  });
+
+  it('refuses to reset your own MFA (use the profile page)', async () => {
+    const { service, repository } = setup(enrolled([adminRole]));
+
+    await expect(service.resetMfa('admin-1', admin, meta)).rejects.toMatchObject({
+      code: 'USER_CANNOT_RESET_OWN_MFA',
+    });
+    expect(repository.disableMfa).not.toHaveBeenCalled();
+  });
+
+  it('blocks a user manager from resetting the MFA of an admin', async () => {
+    const { service, repository } = setup(enrolled([adminRole]));
+
+    await expect(service.resetMfa('target-1', userManager, meta)).rejects.toMatchObject({
+      code: 'ACCESS_EXCEEDS_OWN_PRIVILEGES',
+    });
+    expect(repository.disableMfa).not.toHaveBeenCalled();
+  });
+
+  it('reports when MFA is not enabled', async () => {
+    const { service } = setup({ ...target([userRole]), mfaEnabledAt: null });
+
+    await expect(service.resetMfa('target-1', admin, meta)).rejects.toMatchObject({
+      code: 'USER_MFA_NOT_ENABLED',
+    });
   });
 });

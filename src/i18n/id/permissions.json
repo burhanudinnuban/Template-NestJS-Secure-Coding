@@ -36,6 +36,19 @@
       "read": "Melihat audit log"
     }
   },
+  "analytics": {
+    "label": "Analitik API",
+    "actions": {
+      "read": "Melihat analitik lalu lintas API (berisi alamat IP & pengguna)"
+    }
+  },
+  "security-alerts": {
+    "label": "Peringatan keamanan",
+    "actions": {
+      "read": "Melihat peringatan keamanan",
+      "manage": "Menindaklanjuti dan menutup peringatan keamanan"
+    }
+  },
   "integrations": {
     "label": "Integrasi",
     "actions": {

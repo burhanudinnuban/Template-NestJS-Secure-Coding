@@ -21,4 +21,16 @@ export const UserErrors = {
       status: HttpStatus.FORBIDDEN,
       messageKey: 'users.errors.cannotChangeOwnAccess',
     }),
+  mfaNotEnabled: () =>
+    new AppException({
+      code: 'USER_MFA_NOT_ENABLED',
+      status: HttpStatus.CONFLICT,
+      messageKey: 'users.errors.mfaNotEnabled',
+    }),
+  cannotResetOwnMfa: () =>
+    new AppException({
+      code: 'USER_CANNOT_RESET_OWN_MFA',
+      status: HttpStatus.FORBIDDEN,
+      messageKey: 'users.errors.cannotResetOwnMfa',
+    }),
 };

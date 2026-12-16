@@ -17,6 +17,10 @@ import { AuditPermissions } from '../audit/audit.permissions.js';
 import { FilePermissions } from '../files/files.permissions.js';
 import { IpWhitelistPermissions } from '../ip-whitelist/ip-whitelist.permissions.js';
 import { MenuPermissions } from '../menus/menus.permissions.js';
+import {
+  AnalyticsPermissions,
+  SecurityAlertPermissions,
+} from '../monitoring/monitoring.permissions.js';
 import { UserPermissions } from '../users/users.permissions.js';
 import { RolePermissions } from './roles.permissions.js';
 // <generator:permission-imports>
@@ -27,6 +31,8 @@ export const PERMISSION_GROUPS = {
   menus: MenuPermissions,
   files: FilePermissions,
   audit: AuditPermissions,
+  analytics: AnalyticsPermissions,
+  'security-alerts': SecurityAlertPermissions,
   'ip-whitelist': IpWhitelistPermissions,
   integrations: IntegrationPermissions,
   // <generator:permission-groups>

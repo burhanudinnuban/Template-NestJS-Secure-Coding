@@ -61,6 +61,13 @@ export const appEnvSchema = z.object({
   DEFAULT_LANGUAGE: z.enum(['id', 'en']).default('id'),
 });
 
+/** Hosts whose traffic never leaves the machine: loopback addresses and unix sockets. */
+const LOCAL_DATABASE_HOSTS = new Set(['localhost', '127.0.0.1', '::1']);
+
+function isLocalDatabaseHost(host: string): boolean {
+  return host.startsWith('/') || LOCAL_DATABASE_HOSTS.has(host.toLowerCase());
+}
+
 export const databaseEnvSchema = z.object({
   DB_HOST: z.string().min(1),
   DB_PORT: port.default(5432),
@@ -95,6 +102,14 @@ export const storageEnvSchema = z.object({
   STORAGE_AUTO_CREATE_BUCKET: bool.default(false),
   UPLOAD_MAX_FILE_SIZE_MB: z.coerce.number().positive().max(100).default(10),
   UPLOAD_ALLOWED_MIME_TYPES: csv.default(['image/png', 'image/jpeg', 'application/pdf']),
+  /**
+   * Scan every upload with ClamAV (clamd) before it is stored. Default: on in production,
+   * off elsewhere. While on, an unreachable scanner REJECTS uploads (fail closed).
+   */
+  MALWARE_SCAN_ENABLED: bool.optional(),
+  CLAMAV_HOST: z.string().trim().min(1).default('localhost'),
+  CLAMAV_PORT: port.default(3310),
+  CLAMAV_TIMEOUT_MS: positiveInt.max(300_000).default(30_000),
 });
 
 export const authEnvSchema = z.object({
@@ -109,6 +124,26 @@ export const authEnvSchema = z.object({
   COOKIE_SECURE: bool.default(false),
   COOKIE_DOMAIN: z.string().optional(),
   COOKIE_SAME_SITE: z.enum(['strict', 'lax']).default('strict'),
+  /**
+   * Encrypts the users' TOTP secrets in the database (AES-256-GCM) and protects the recovery
+   * codes. Required in production. Elsewhere it falls back to a key DERIVED from
+   * JWT_ACCESS_SECRET. Set it before anyone enrols: changing it invalidates enrolled MFA.
+   */
+  MFA_ENCRYPTION_KEY: secret.optional(),
+  /** Name shown in the authenticator app (default: APP_NAME). */
+  MFA_ISSUER: z.string().min(1).max(64).optional(),
+  /**
+   * Proof-of-work CAPTCHA on sign-in and password-reset requests. Self-hosted: no third-party
+   * service, no tracking. The browser solves it in the background (see modules/captcha).
+   */
+  CAPTCHA_ENABLED: bool.default(true),
+  /**
+   * Difficulty: the browser searches a secret number in [0, CAPTCHA_MAX_NUMBER] (SHA-256),
+   * half of it on average. IPs with many recent failed sign-ins get a 10x harder challenge.
+   */
+  CAPTCHA_MAX_NUMBER: positiveInt.min(1_000).max(5_000_000).default(100_000),
+  /** How long a challenge may be solved and used (each solution works once). */
+  CAPTCHA_TTL_SECONDS: positiveInt.min(30).max(1_800).default(300),
 });
 
 export const throttleEnvSchema = z.object({
@@ -126,6 +161,27 @@ export const ipWhitelistEnvSchema = z.object({
   IP_WHITELIST_ENABLED: bool.default(true),
   /** Comma-separated IPs/CIDRs. Required in production; defaults to loopback otherwise. */
   IP_WHITELIST_MASTER: csv.optional(),
+});
+
+/** Audit trail integrity, API traffic analytics and the security warning detector. */
+export const monitoringEnvSchema = z.object({
+  /**
+   * Seals every audit record in an HMAC chain (tamper evidence). Required in production.
+   * Elsewhere it falls back to a key DERIVED from JWT_ACCESS_SECRET. Changing it later makes
+   * the records sealed with the old key fail verification.
+   */
+  AUDIT_INTEGRITY_KEY: secret.optional(),
+  /** Records every API request (route template, status, duration, user, IP). */
+  ANALYTICS_ENABLED: bool.default(true),
+  /** Request records older than this are deleted (they contain IPs: personal data). */
+  ANALYTICS_RETENTION_DAYS: positiveInt.max(365).default(30),
+  /** Detects suspicious activity (brute force, scanning, token theft...) and raises alerts. */
+  SECURITY_ALERTS_ENABLED: bool.default(true),
+  /**
+   * Receives high/critical alerts through the notification integration (NOTIFICATION_DRIVER),
+   * e.g. a security team mailbox or chat channel id. Unset: alerts are only stored and logged.
+   */
+  SECURITY_ALERT_RECIPIENT: z.string().trim().min(1).max(254).optional(),
 });
 
 /** Security policy shared by ALL integrations. */
@@ -146,6 +202,7 @@ export const envSchema = z
     ...authEnvSchema.shape,
     ...throttleEnvSchema.shape,
     ...ipWhitelistEnvSchema.shape,
+    ...monitoringEnvSchema.shape,
     ...outboundEnvSchema.shape,
   })
   .superRefine((env, ctx) => {
@@ -179,6 +236,40 @@ export const envSchema = z
       if (!env.APP_FRONTEND_URL.startsWith('https://')) {
         fail('APP_FRONTEND_URL', 'must be an https:// URL in production');
       }
+      // Database traffic must be encrypted AND the server certificate verified (otherwise a
+      // man-in-the-middle can read credentials and data), unless it never leaves the machine.
+      if (!env.DB_SSL && !isLocalDatabaseHost(env.DB_HOST)) {
+        fail(
+          'DB_SSL',
+          'must be true in production unless DB_HOST is a loopback address or a unix socket',
+        );
+      }
+      if (env.DB_SSL && !env.DB_SSL_REJECT_UNAUTHORIZED) {
+        fail(
+          'DB_SSL_REJECT_UNAUTHORIZED',
+          'must be true in production — trust a private CA with NODE_EXTRA_CA_CERTS instead',
+        );
+      }
+      if (!env.MFA_ENCRYPTION_KEY) {
+        fail('MFA_ENCRYPTION_KEY', 'is required in production');
+      } else if (
+        env.MFA_ENCRYPTION_KEY === env.JWT_ACCESS_SECRET ||
+        env.MFA_ENCRYPTION_KEY === env.JWT_REFRESH_SECRET
+      ) {
+        fail('MFA_ENCRYPTION_KEY', 'must be different from the JWT secrets');
+      }
+      if (!env.AUDIT_INTEGRITY_KEY) {
+        fail('AUDIT_INTEGRITY_KEY', 'is required in production');
+      } else if (
+        [env.JWT_ACCESS_SECRET, env.JWT_REFRESH_SECRET, env.MFA_ENCRYPTION_KEY].includes(
+          env.AUDIT_INTEGRITY_KEY,
+        )
+      ) {
+        fail(
+          'AUDIT_INTEGRITY_KEY',
+          'must be different from the JWT secrets and MFA_ENCRYPTION_KEY',
+        );
+      }
       if (env.IP_WHITELIST_ENABLED && !env.IP_WHITELIST_MASTER?.length) {
         fail(
           'IP_WHITELIST_MASTER',
@@ -193,6 +284,8 @@ export const envSchema = z
         REDIS_PASSWORD: env.REDIS_PASSWORD ?? '',
         STORAGE_ACCESS_KEY: env.STORAGE_ACCESS_KEY,
         STORAGE_SECRET_KEY: env.STORAGE_SECRET_KEY,
+        MFA_ENCRYPTION_KEY: env.MFA_ENCRYPTION_KEY ?? '',
+        AUDIT_INTEGRITY_KEY: env.AUDIT_INTEGRITY_KEY ?? '',
       };
       for (const [key, value] of Object.entries(secrets)) {
         if (PLACEHOLDER_PATTERN.test(value)) {

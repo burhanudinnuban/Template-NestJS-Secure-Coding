@@ -4,6 +4,8 @@
     "required": "A file is required.",
     "tooLarge": "The maximum file size is {maxSizeMb} MB.",
     "typeNotAllowed": "This file type is not allowed.",
-    "contentMismatch": "The file content does not match its type."
+    "contentMismatch": "The file content does not match its type.",
+    "malwareDetected": "The file was rejected: the antivirus scan found malware.",
+    "scanUnavailable": "The antivirus scanner is unavailable, the file was not stored. Please try again shortly."
   }
 }

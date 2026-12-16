@@ -14,6 +14,8 @@ export class UserResponseDto {
   @ApiProperty() isActive: boolean;
   @ApiProperty({ example: 'id' }) preferredLanguage: string;
   @ApiProperty({ type: String, format: 'date-time', nullable: true }) lastLoginAt: Date | null;
+  @ApiProperty({ description: 'Two-factor authentication (authenticator app) is set up' })
+  mfaEnabled: boolean;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
   @ApiProperty({ type: String, format: 'date-time' }) updatedAt: Date;
 
@@ -30,6 +32,7 @@ export class UserResponseDto {
       isActive: user.isActive,
       preferredLanguage: user.preferredLanguage,
       lastLoginAt: user.lastLoginAt,
+      mfaEnabled: user.mfaEnabledAt !== null,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };

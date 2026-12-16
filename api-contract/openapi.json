@@ -1,10 +1,204 @@
 {
   "components": {
     "schemas": {
+      "AlertSeverityCountsDto": {
+        "properties": {
+          "critical": {
+            "type": "number"
+          },
+          "high": {
+            "type": "number"
+          },
+          "low": {
+            "type": "number"
+          },
+          "medium": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "critical",
+          "high",
+          "low",
+          "medium"
+        ],
+        "type": "object"
+      },
+      "ApiTrafficReportDto": {
+        "properties": {
+          "endpoints": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficEndpointDto"
+            },
+            "type": "array"
+          },
+          "errorCodes": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficErrorCodeDto"
+            },
+            "type": "array"
+          },
+          "from": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "interval": {
+            "enum": [
+              "day",
+              "hour"
+            ],
+            "type": "string"
+          },
+          "overview": {
+            "$ref": "#/components/schemas/TrafficOverviewDto"
+          },
+          "statusCodes": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficStatusDto"
+            },
+            "type": "array"
+          },
+          "timeseries": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficBucketDto"
+            },
+            "type": "array"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "to": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "topIps": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficIpDto"
+            },
+            "type": "array"
+          },
+          "topUsers": {
+            "items": {
+              "$ref": "#/components/schemas/TrafficUserDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "endpoints",
+          "errorCodes",
+          "from",
+          "interval",
+          "overview",
+          "statusCodes",
+          "timeseries",
+          "timezone",
+          "to",
+          "topIps",
+          "topUsers"
+        ],
+        "type": "object"
+      },
+      "AuditActorDto": {
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "email",
+          "fullName",
+          "id"
+        ],
+        "type": "object"
+      },
+      "AuditBrokenRecordDto": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "chain-link",
+              "content"
+            ],
+            "type": "string"
+          },
+          "seq": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "reason",
+          "seq"
+        ],
+        "type": "object"
+      },
+      "AuditIntegrityReportDto": {
+        "properties": {
+          "firstBrokenRecord": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditBrokenRecordDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "headHash": {
+            "nullable": true,
+            "type": "string"
+          },
+          "sealedRecords": {
+            "type": "number"
+          },
+          "unsealedRecords": {
+            "type": "number"
+          },
+          "valid": {
+            "type": "boolean"
+          },
+          "verifiedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstBrokenRecord",
+          "headHash",
+          "sealedRecords",
+          "unsealedRecords",
+          "valid",
+          "verifiedAt"
+        ],
+        "type": "object"
+      },
       "AuditLogResponseDto": {
         "properties": {
           "action": {
             "type": "string"
+          },
+          "actor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AuditActorDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
           },
           "actorId": {
             "nullable": true,
@@ -29,6 +223,9 @@
             "nullable": true,
             "type": "string"
           },
+          "sealed": {
+            "type": "boolean"
+          },
           "targetId": {
             "nullable": true,
             "type": "string"
@@ -44,12 +241,14 @@
         },
         "required": [
           "action",
+          "actor",
           "actorId",
           "createdAt",
           "id",
           "ip",
           "metadata",
           "requestId",
+          "sealed",
           "targetId",
           "targetType",
           "userAgent"
@@ -85,6 +284,22 @@
         "required": [
           "currentPassword",
           "newPassword"
+        ],
+        "type": "object"
+      },
+      "ConfirmMfaDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "currentPassword": {
+            "format": "password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "currentPassword"
         ],
         "type": "object"
       },
@@ -173,6 +388,7 @@
           },
           "requiredPermission": {
             "enum": [
+              "analytics.read",
               "audit.read",
               "files.manage-all",
               "files.read",
@@ -184,6 +400,8 @@
               "menus.read",
               "roles.manage",
               "roles.read",
+              "security-alerts.manage",
+              "security-alerts.read",
               "users.create",
               "users.delete",
               "users.read",
@@ -228,6 +446,10 @@
             "nullable": true,
             "type": "string"
           },
+          "mfaRequired": {
+            "default": false,
+            "type": "boolean"
+          },
           "name": {
             "maxLength": 100,
             "type": "string"
@@ -235,6 +457,7 @@
           "permissions": {
             "items": {
               "enum": [
+                "analytics.read",
                 "audit.read",
                 "files.manage-all",
                 "files.read",
@@ -246,6 +469,8 @@
                 "menus.read",
                 "roles.manage",
                 "roles.read",
+                "security-alerts.manage",
+                "security-alerts.read",
                 "users.create",
                 "users.delete",
                 "users.read",
@@ -358,6 +583,15 @@
             "nullable": true,
             "type": "string"
           },
+          "mfaEnabled": {
+            "type": "boolean"
+          },
+          "mfaEnrollmentRequired": {
+            "type": "boolean"
+          },
+          "mfaRequired": {
+            "type": "boolean"
+          },
           "permissions": {
             "items": {
               "type": "string"
@@ -385,6 +619,9 @@
           "id",
           "isActive",
           "lastLoginAt",
+          "mfaEnabled",
+          "mfaEnrollmentRequired",
+          "mfaRequired",
           "permissions",
           "preferredLanguage",
           "roles",
@@ -687,6 +924,58 @@
         ],
         "type": "object"
       },
+      "MfaChallengeDto": {
+        "properties": {
+          "expiresIn": {
+            "type": "number"
+          },
+          "mfaRequired": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "expiresIn",
+          "mfaRequired"
+        ],
+        "type": "object"
+      },
+      "MfaSetupDto": {
+        "properties": {
+          "otpauthUri": {
+            "type": "string"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "otpauthUri",
+          "secret"
+        ],
+        "type": "object"
+      },
+      "MfaStatusDto": {
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "recoveryCodesRemaining": {
+            "type": "number"
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "enabled",
+          "recoveryCodesRemaining",
+          "required"
+        ],
+        "type": "object"
+      },
       "PaginationMetaDto": {
         "properties": {
           "limit": {
@@ -747,6 +1036,20 @@
         ],
         "type": "object"
       },
+      "RecoveryCodesDto": {
+        "properties": {
+          "recoveryCodes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "recoveryCodes"
+        ],
+        "type": "object"
+      },
       "ResetPasswordDto": {
         "properties": {
           "newPassword": {
@@ -786,6 +1089,9 @@
           "isSystem": {
             "type": "boolean"
           },
+          "mfaRequired": {
+            "type": "boolean"
+          },
           "name": {
             "type": "string"
           },
@@ -810,6 +1116,7 @@
           "grantsAllPermissions",
           "id",
           "isSystem",
+          "mfaRequired",
           "name",
           "permissions",
           "updatedAt",
@@ -834,6 +1141,118 @@
           "code",
           "id",
           "name"
+        ],
+        "type": "object"
+      },
+      "SecurityAlertResponseDto": {
+        "properties": {
+          "details": {
+            "type": "object"
+          },
+          "firstSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "handledAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "handledBy": {
+            "nullable": true,
+            "type": "string"
+          },
+          "handledByName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "occurrences": {
+            "type": "number"
+          },
+          "rule": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "high",
+              "low",
+              "medium"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "acknowledged",
+              "open",
+              "resolved"
+            ],
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "subjectLabel": {
+            "nullable": true,
+            "type": "string"
+          },
+          "subjectType": {
+            "enum": [
+              "account",
+              "ip",
+              "system",
+              "user"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "details",
+          "firstSeenAt",
+          "handledAt",
+          "handledBy",
+          "handledByName",
+          "id",
+          "lastSeenAt",
+          "note",
+          "occurrences",
+          "rule",
+          "severity",
+          "status",
+          "subject",
+          "subjectLabel",
+          "subjectType"
+        ],
+        "type": "object"
+      },
+      "SecurityAlertSummaryDto": {
+        "properties": {
+          "active": {
+            "type": "number"
+          },
+          "bySeverity": {
+            "$ref": "#/components/schemas/AlertSeverityCountsDto"
+          },
+          "open": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "active",
+          "bySeverity",
+          "open"
         ],
         "type": "object"
       },
@@ -952,6 +1371,191 @@
         ],
         "type": "object"
       },
+      "TrafficBucketDto": {
+        "properties": {
+          "avgMs": {
+            "type": "number"
+          },
+          "bucket": {
+            "type": "string"
+          },
+          "clientErrors": {
+            "type": "number"
+          },
+          "serverErrors": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "avgMs",
+          "bucket",
+          "clientErrors",
+          "serverErrors",
+          "total"
+        ],
+        "type": "object"
+      },
+      "TrafficEndpointDto": {
+        "properties": {
+          "avgMs": {
+            "type": "number"
+          },
+          "clientErrors": {
+            "type": "number"
+          },
+          "method": {
+            "type": "string"
+          },
+          "p95Ms": {
+            "type": "number"
+          },
+          "route": {
+            "type": "string"
+          },
+          "serverErrors": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "avgMs",
+          "clientErrors",
+          "method",
+          "p95Ms",
+          "route",
+          "serverErrors",
+          "total"
+        ],
+        "type": "object"
+      },
+      "TrafficErrorCodeDto": {
+        "properties": {
+          "errorCode": {
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "errorCode",
+          "total"
+        ],
+        "type": "object"
+      },
+      "TrafficIpDto": {
+        "properties": {
+          "errors": {
+            "type": "number"
+          },
+          "ip": {
+            "type": "string"
+          },
+          "lastSeenAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "users": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "errors",
+          "ip",
+          "lastSeenAt",
+          "total",
+          "users"
+        ],
+        "type": "object"
+      },
+      "TrafficOverviewDto": {
+        "properties": {
+          "avgMs": {
+            "type": "number"
+          },
+          "clientErrors": {
+            "type": "number"
+          },
+          "p95Ms": {
+            "type": "number"
+          },
+          "serverErrors": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "uniqueIps": {
+            "type": "number"
+          },
+          "uniqueUsers": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "avgMs",
+          "clientErrors",
+          "p95Ms",
+          "serverErrors",
+          "total",
+          "uniqueIps",
+          "uniqueUsers"
+        ],
+        "type": "object"
+      },
+      "TrafficStatusDto": {
+        "properties": {
+          "statusCode": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "statusCode",
+          "total"
+        ],
+        "type": "object"
+      },
+      "TrafficUserDto": {
+        "properties": {
+          "email": {
+            "nullable": true,
+            "type": "string"
+          },
+          "errors": {
+            "type": "number"
+          },
+          "fullName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "total": {
+            "type": "number"
+          },
+          "userId": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "errors",
+          "fullName",
+          "total",
+          "userId"
+        ],
+        "type": "object"
+      },
       "UpdateIpWhitelistEntryDto": {
         "properties": {
           "cidr": {
@@ -1022,6 +1626,7 @@
           },
           "requiredPermission": {
             "enum": [
+              "analytics.read",
               "audit.read",
               "files.manage-all",
               "files.read",
@@ -1033,6 +1638,8 @@
               "menus.read",
               "roles.manage",
               "roles.read",
+              "security-alerts.manage",
+              "security-alerts.read",
               "users.create",
               "users.delete",
               "users.read",
@@ -1085,6 +1692,10 @@
             "nullable": true,
             "type": "string"
           },
+          "mfaRequired": {
+            "default": false,
+            "type": "boolean"
+          },
           "name": {
             "maxLength": 100,
             "type": "string"
@@ -1092,6 +1703,7 @@
           "permissions": {
             "items": {
               "enum": [
+                "analytics.read",
                 "audit.read",
                 "files.manage-all",
                 "files.read",
@@ -1103,6 +1715,8 @@
                 "menus.read",
                 "roles.manage",
                 "roles.read",
+                "security-alerts.manage",
+                "security-alerts.read",
                 "users.create",
                 "users.delete",
                 "users.read",
@@ -1113,6 +1727,25 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "UpdateSecurityAlertDto": {
+        "properties": {
+          "note": {
+            "maxLength": 500,
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "acknowledged",
+              "resolved"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
         "type": "object"
       },
       "UpdateUserDto": {
@@ -1167,6 +1800,9 @@
             "nullable": true,
             "type": "string"
           },
+          "mfaEnabled": {
+            "type": "boolean"
+          },
           "preferredLanguage": {
             "type": "string"
           },
@@ -1188,9 +1824,21 @@
           "id",
           "isActive",
           "lastLoginAt",
+          "mfaEnabled",
           "preferredLanguage",
           "roles",
           "updatedAt"
+        ],
+        "type": "object"
+      },
+      "VerifyMfaLoginDto": {
+        "properties": {
+          "code": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
         ],
         "type": "object"
       }
@@ -1259,6 +1907,69 @@
         }
       }
     },
+    "/api/v1/analytics/api-traffic": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "timezone",
+            "required": false,
+            "schema": {
+              "default": "UTC",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ApiTrafficReportDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/audit-logs": {
       "get": {
         "parameters": [
@@ -1289,11 +2000,17 @@
             "required": false,
             "schema": {
               "enum": [
+                "audit.exported",
                 "auth.login.failed",
                 "auth.login.locked",
                 "auth.login.success",
                 "auth.logout",
                 "auth.logout-all",
+                "auth.mfa.disabled",
+                "auth.mfa.enabled",
+                "auth.mfa.failed",
+                "auth.mfa.recovery-code-used",
+                "auth.mfa.recovery-codes-regenerated",
                 "auth.password.changed",
                 "auth.password.reset",
                 "auth.password.reset-requested",
@@ -1302,6 +2019,7 @@
                 "auth.session.revoked",
                 "file.deleted",
                 "file.downloaded",
+                "file.malware-detected",
                 "file.uploaded",
                 "ip-whitelist.created",
                 "ip-whitelist.deleted",
@@ -1312,8 +2030,10 @@
                 "role.created",
                 "role.deleted",
                 "role.updated",
+                "security-alert.updated",
                 "user.created",
                 "user.deleted",
+                "user.mfa.reset",
                 "user.updated"
               ],
               "type": "string"
@@ -1325,6 +2045,50 @@
             "required": false,
             "schema": {
               "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetType",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetId",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ip",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
               "type": "string"
             }
           }
@@ -1343,6 +2107,164 @@
                     },
                     "meta": {
                       "$ref": "#/components/schemas/PaginationMetaDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-logs/export": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "enum": [
+                "audit.exported",
+                "auth.login.failed",
+                "auth.login.locked",
+                "auth.login.success",
+                "auth.logout",
+                "auth.logout-all",
+                "auth.mfa.disabled",
+                "auth.mfa.enabled",
+                "auth.mfa.failed",
+                "auth.mfa.recovery-code-used",
+                "auth.mfa.recovery-codes-regenerated",
+                "auth.password.changed",
+                "auth.password.reset",
+                "auth.password.reset-requested",
+                "auth.profile.updated",
+                "auth.refresh-token.reused",
+                "auth.session.revoked",
+                "file.deleted",
+                "file.downloaded",
+                "file.malware-detected",
+                "file.uploaded",
+                "ip-whitelist.created",
+                "ip-whitelist.deleted",
+                "ip-whitelist.updated",
+                "menu.created",
+                "menu.deleted",
+                "menu.updated",
+                "role.created",
+                "role.deleted",
+                "role.updated",
+                "security-alert.updated",
+                "user.created",
+                "user.deleted",
+                "user.mfa.reset",
+                "user.updated"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actorId",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetType",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "targetId",
+            "required": false,
+            "schema": {
+              "maxLength": 64,
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ip",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/audit-logs/integrity": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AuditIntegrityReportDto"
                     },
                     "requestId": {
                       "nullable": true,
@@ -1419,6 +2341,63 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AuthSessionDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MfaChallengeDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/login/mfa": {
+      "post": {
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyMfaLoginDto"
               }
             }
           },
@@ -1526,6 +2505,192 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/CurrentUserDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/mfa": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MfaStatusDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/disable": {
+      "post": {
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmMfaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {}
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/enable": {
+      "post": {
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmMfaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RecoveryCodesDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/recovery-codes": {
+      "post": {
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmMfaDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RecoveryCodesDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/auth/mfa/setup": {
+      "post": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MfaSetupDto"
                     },
                     "requestId": {
                       "nullable": true,
@@ -2731,6 +3896,209 @@
         ]
       }
     },
+    "/api/v1/security-alerts": {
+      "get": {
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "enum": [
+                "acknowledged",
+                "open",
+                "resolved"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "active",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "severity",
+            "required": false,
+            "schema": {
+              "enum": [
+                "critical",
+                "high",
+                "low",
+                "medium"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "rule",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "subject",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "items": {
+                        "$ref": "#/components/schemas/SecurityAlertResponseDto"
+                      },
+                      "type": "array"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/PaginationMetaDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/security-alerts/summary": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SecurityAlertSummaryDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/security-alerts/{id}": {
+      "patch": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSecurityAlertDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SecurityAlertResponseDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
     "/api/v1/users": {
       "get": {
         "parameters": [
@@ -2971,6 +4339,31 @@
               }
             }
           }
+        },
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ]
+      }
+    },
+    "/api/v1/users/{id}/mfa/reset": {
+      "post": {
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {}
         },
         "security": [
           {

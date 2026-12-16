@@ -6,6 +6,7 @@ import { HttpClientFactory } from '../../infrastructure/http-client/http-client.
 import { LogNotificationChannel } from './adapters/log-notification.channel.js';
 import { WebhookNotificationChannel } from './adapters/webhook-notification.channel.js';
 import { PasswordResetRequestedListener } from './listeners/password-reset-requested.listener.js';
+import { SecurityAlertRaisedListener } from './listeners/security-alert-raised.listener.js';
 import { UserCreatedListener } from './listeners/user-created.listener.js';
 import { NotificationChannel } from './notification-channel.js';
 import { type NotificationConfig, notificationConfig } from './notification.config.js';
@@ -41,6 +42,7 @@ import { NOTIFICATION_QUEUE } from './notification.types.js';
     NotificationProcessor,
     UserCreatedListener,
     PasswordResetRequestedListener,
+    SecurityAlertRaisedListener,
   ],
   exports: [NotificationService],
 })

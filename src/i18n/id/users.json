@@ -2,6 +2,8 @@
   "errors": {
     "notFound": "Pengguna tidak ditemukan.",
     "emailTaken": "Email sudah terdaftar.",
-    "cannotChangeOwnAccess": "Anda tidak dapat mengubah peran, menonaktifkan, atau menghapus akun Anda sendiri."
+    "cannotChangeOwnAccess": "Anda tidak dapat mengubah peran, menonaktifkan, atau menghapus akun Anda sendiri.",
+    "mfaNotEnabled": "Pengguna ini belum mengaktifkan verifikasi dua langkah.",
+    "cannotResetOwnMfa": "Anda tidak dapat me-reset verifikasi dua langkah akun Anda sendiri. Matikan lewat halaman Profil."
   }
 }

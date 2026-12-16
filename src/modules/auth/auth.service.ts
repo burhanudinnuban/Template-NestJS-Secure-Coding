@@ -21,6 +21,8 @@ import type { ChangePasswordDto } from './dto/change-password.dto.js';
 import type { LoginDto } from './dto/login.dto.js';
 import type { ResetPasswordDto } from './dto/reset-password.dto.js';
 import type { IssuedTokens } from './interfaces/token-payload.interface.js';
+import { MfaChallengeService } from './mfa/mfa-challenge.service.js';
+import { type MfaMethod, MfaService } from './mfa/mfa.service.js';
 import { LoginAttemptService } from './services/login-attempt.service.js';
 import {
   PASSWORD_RESET_TTL_SECONDS,
@@ -35,6 +37,16 @@ export interface AuthResult {
   tokens: IssuedTokens;
 }
 
+/** Password accepted, but the account uses two-factor authentication: a code is needed. */
+export interface MfaRequiredResult {
+  mfaRequired: true;
+  /** Goes into an HttpOnly cookie, never into the response body. */
+  challengeToken: string;
+  expiresInSeconds: number;
+}
+
+export type LoginResult = AuthResult | MfaRequiredResult;
+
 @Injectable()
 export class AuthService {
   private readonly logger = new Logger(AuthService.name);
@@ -47,6 +59,8 @@ export class AuthService {
     private readonly sessionService: SessionService,
     private readonly loginAttempts: LoginAttemptService,
     private readonly passwordReset: PasswordResetService,
+    private readonly mfa: MfaService,
+    private readonly mfaChallenges: MfaChallengeService,
     private readonly accessControl: AccessControlService,
     private readonly audit: AuditService,
     private readonly events: EventEmitter2,
@@ -57,7 +71,7 @@ export class AuthService {
 
   // ---------- Sign in / out ----------
 
-  async login(dto: LoginDto, meta: RequestMeta): Promise<AuthResult> {
+  async login(dto: LoginDto, meta: RequestMeta): Promise<LoginResult> {
     const email = normalizeEmail(dto.email);
 
     // Counted before anything else (atomic), so parallel requests cannot exceed the limit.
@@ -93,30 +107,98 @@ export class AuthService {
       throw AuthErrors.accountInactive();
     }
 
-    await this.loginAttempts.reset(email);
     if (this.passwordHasher.needsRehash(user.passwordHash)) {
       await this.usersService.updatePasswordHash(
         user.id,
         await this.passwordHasher.hash(dto.password),
       );
     }
-    await this.usersService.markLoggedIn(user.id);
 
-    const session = await this.sessionService.create(user.id, meta);
-    // If all sessions were revoked while this login was running (password changed,
-    // account deactivated), the password we checked may be outdated: discard the session.
-    if ((await this.sessionService.getEpoch(user.id)) !== epoch) {
-      await this.sessionService.revoke(session.sessionId, user.id);
-      throw AuthErrors.invalidCredentials();
+    if (user.mfaEnabledAt) {
+      // Second factor needed. The attempt counter is NOT reset yet: password and code
+      // guesses share the per-account lockout budget.
+      const challenge = await this.mfaChallenges.create({ userId: user.id, email, epoch });
+      return {
+        mfaRequired: true,
+        challengeToken: challenge.token,
+        expiresInSeconds: challenge.expiresInSeconds,
+      };
     }
+    return this.completeLogin(user, email, epoch, meta, { method: 'password' });
+  }
+
+  /** Second sign-in step: the code from the authenticator app, or a recovery code. */
+  async verifyMfaLogin(
+    challengeToken: string | undefined,
+    code: string,
+    meta: RequestMeta,
+  ): Promise<AuthResult> {
+    const challenge = await this.mfaChallenges.find(challengeToken);
+    if (!challenge || !challengeToken) {
+      throw AuthErrors.mfaChallengeExpired();
+    }
+
+    const attempt = await this.loginAttempts.registerAttempt(challenge.email);
+    if (!attempt.allowed) {
+      await this.mfaChallenges.discard(challengeToken);
+      await this.audit.record({
+        action: AuditAction.AUTH_LOGIN_LOCKED,
+        actorId: challenge.userId,
+        meta,
+        metadata: { step: 'mfa' },
+      });
+      throw AuthErrors.accountLocked(attempt.retryAfterSeconds);
+    }
+
+    const user = await this.usersService.findById(challenge.userId);
+    if (!user?.isActive || !user.mfaEnabledAt) {
+      await this.mfaChallenges.discard(challengeToken);
+      throw AuthErrors.mfaChallengeExpired();
+    }
+
+    const method = await this.mfa.verifyCode(user.id, code);
+    if (!method) {
+      await this.mfaChallenges.registerFailure(challengeToken);
+      await this.audit.record({ action: AuditAction.AUTH_MFA_FAILED, actorId: user.id, meta });
+      throw AuthErrors.mfaInvalidCode();
+    }
+    // Two parallel requests with valid codes: only the one that deletes the challenge wins.
+    if (!(await this.mfaChallenges.consume(challengeToken))) {
+      throw AuthErrors.mfaChallengeExpired();
+    }
+    if (method === 'recovery-code') {
+      await this.audit.record({
+        action: AuditAction.AUTH_MFA_RECOVERY_CODE_USED,
+        actorId: user.id,
+        meta,
+      });
+    }
+    return this.completeLogin(user, challenge.email, challenge.epoch, meta, {
+      method: 'password',
+      mfa: method,
+    });
+  }
+
+  /**
+   * After enabling two-factor authentication: every existing session (created without the
+   * second factor) is revoked and the current device gets a fresh session.
+   */
+  async restartSessionsAfterMfaEnabled(
+    actor: AuthenticatedUser,
+    meta: RequestMeta,
+  ): Promise<AuthResult> {
+    await this.sessionService.revokeAllForUser(actor.id);
+    const user = await this.usersService.findById(actor.id);
+    if (!user?.isActive) {
+      throw AuthErrors.sessionExpired();
+    }
+    const session = await this.sessionService.create(user.id, meta);
     const tokens = await this.issueTokens(
       user,
       session.sessionId,
       session.refreshJti,
       session.expiresInSeconds,
     );
-
-    await this.audit.record({ action: AuditAction.AUTH_LOGIN_SUCCESS, actorId: user.id, meta });
     return { user, access: await this.accessControl.getUserAccess(user.id), tokens };
   }
 
@@ -294,6 +376,39 @@ export class AuthService {
   }
 
   // ---------- Helpers ----------
+
+  private async completeLogin(
+    user: User,
+    email: string,
+    epoch: number,
+    meta: RequestMeta,
+    metadata: { method: 'password'; mfa?: MfaMethod },
+  ): Promise<AuthResult> {
+    await this.loginAttempts.reset(email);
+    await this.usersService.markLoggedIn(user.id);
+
+    const session = await this.sessionService.create(user.id, meta);
+    // If all sessions were revoked while this login was running (password changed,
+    // account deactivated, MFA reset), the credentials we checked may be outdated.
+    if ((await this.sessionService.getEpoch(user.id)) !== epoch) {
+      await this.sessionService.revoke(session.sessionId, user.id);
+      throw AuthErrors.invalidCredentials();
+    }
+    const tokens = await this.issueTokens(
+      user,
+      session.sessionId,
+      session.refreshJti,
+      session.expiresInSeconds,
+    );
+
+    await this.audit.record({
+      action: AuditAction.AUTH_LOGIN_SUCCESS,
+      actorId: user.id,
+      meta,
+      metadata,
+    });
+    return { user, access: await this.accessControl.getUserAccess(user.id), tokens };
+  }
 
   private async issueTokens(
     user: User,

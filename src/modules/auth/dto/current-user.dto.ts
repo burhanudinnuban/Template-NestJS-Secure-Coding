@@ -10,9 +10,27 @@ export class CurrentUserDto extends UserResponseDto {
   @ApiProperty({ type: [String], example: ['files.read', 'files.write'] })
   permissions: string[];
 
-  static from(user: User, access: { permissions: readonly string[] }): CurrentUserDto {
+  @ApiProperty({ description: 'A role of the user requires two-factor authentication' })
+  mfaRequired: boolean;
+
+  @ApiProperty({
+    description:
+      'Two-factor authentication must be set up first: until then `permissions` is empty',
+  })
+  mfaEnrollmentRequired: boolean;
+
+  static from(
+    user: User,
+    access: {
+      permissions: readonly string[];
+      mfaRequired?: boolean;
+      mfaEnrollmentRequired?: boolean;
+    },
+  ): CurrentUserDto {
     return Object.assign(UserResponseDto.fromEntity(user), {
       permissions: [...access.permissions],
+      mfaRequired: access.mfaRequired ?? false,
+      mfaEnrollmentRequired: access.mfaEnrollmentRequired ?? false,
     });
   }
 }

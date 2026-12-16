@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "invalidRange": "Invalid period: 'from' must be before 'to' and at most 31 days apart.",
+    "alertNotFound": "Security alert not found.",
+    "alertStatusUnchanged": "The alert status cannot be changed (already resolved or unchanged)."
+  }
+}

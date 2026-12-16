@@ -53,4 +53,44 @@ export const AuthErrors = {
       status: HttpStatus.NOT_FOUND,
       messageKey: 'auth.errors.sessionNotFound',
     }),
+
+  // ---------- Two-factor authentication ----------
+
+  /** The sign-in step after the password expired, was used up, or never existed. */
+  mfaChallengeExpired: () =>
+    new AppException({
+      code: 'AUTH_MFA_CHALLENGE_EXPIRED',
+      status: HttpStatus.UNAUTHORIZED,
+      messageKey: 'auth.errors.mfaChallengeExpired',
+    }),
+  mfaInvalidCode: () =>
+    new AppException({
+      code: 'AUTH_MFA_INVALID_CODE',
+      status: HttpStatus.BAD_REQUEST,
+      messageKey: 'auth.errors.mfaInvalidCode',
+    }),
+  mfaAlreadyEnabled: () =>
+    new AppException({
+      code: 'AUTH_MFA_ALREADY_ENABLED',
+      status: HttpStatus.CONFLICT,
+      messageKey: 'auth.errors.mfaAlreadyEnabled',
+    }),
+  mfaNotEnabled: () =>
+    new AppException({
+      code: 'AUTH_MFA_NOT_ENABLED',
+      status: HttpStatus.CONFLICT,
+      messageKey: 'auth.errors.mfaNotEnabled',
+    }),
+  mfaSetupExpired: () =>
+    new AppException({
+      code: 'AUTH_MFA_SETUP_EXPIRED',
+      status: HttpStatus.BAD_REQUEST,
+      messageKey: 'auth.errors.mfaSetupExpired',
+    }),
+  mfaRequiredByRole: () =>
+    new AppException({
+      code: 'AUTH_MFA_REQUIRED_BY_ROLE',
+      status: HttpStatus.CONFLICT,
+      messageKey: 'auth.errors.mfaRequiredByRole',
+    }),
 };

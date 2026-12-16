@@ -38,6 +38,17 @@ export class RolesRepository {
       .getMany();
   }
 
+  /** Whether the user has enrolled an authenticator app (two-factor authentication). */
+  async isMfaEnabledForUser(userId: string): Promise<boolean> {
+    const row = await this.repository.manager
+      .createQueryBuilder()
+      .select('u.mfa_enabled_at IS NOT NULL', 'enabled')
+      .from('users', 'u')
+      .where('u.id = :userId AND u.deleted_at IS NULL', { userId })
+      .getRawOne<{ enabled: boolean }>();
+    return row?.enabled === true;
+  }
+
   /** Number of (not deleted) users per role id. */
   async countUsersByRole(): Promise<Map<string, number>> {
     const rows = await this.repository

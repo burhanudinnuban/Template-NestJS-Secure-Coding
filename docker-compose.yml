@@ -1,7 +1,8 @@
-# Local development infrastructure: PostgreSQL, Redis, MinIO.
+# Local development infrastructure: PostgreSQL, Redis, MinIO (+ ClamAV with the "scan" profile).
 #
 #   docker compose up -d                 # infrastructure only (run the API with `npm run start:dev`)
-#   docker compose --profile app up -d   # infrastructure + API container
+#   docker compose --profile app up -d   # infrastructure + API container (+ ClamAV)
+#   docker compose --profile scan up -d  # infrastructure + ClamAV (MALWARE_SCAN_ENABLED=true)
 #
 # Values come from `.env`. Ports are bound to 127.0.0.1 only (not exposed to the network).
 name: secure-backend
@@ -55,6 +56,24 @@ services:
     volumes:
       - minio-data:/data
 
+  clamav:
+    # Antivirus for uploads (clamd on port 3310, no authentication: never publish it beyond
+    # the internal network). The first start downloads the signatures; freshclam inside the
+    # container keeps them up to date. Needs ~2-3 GB of RAM. Pin a digest in production.
+    image: clamav/clamav:stable
+    profiles: ['scan', 'app']
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:${CLAMAV_PORT:-3310}:3310'
+    volumes:
+      - clamav-data:/var/lib/clamav
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 300s
+
   api:
     profiles: ['app']
     build: .
@@ -66,6 +85,8 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       STORAGE_ENDPOINT: http://minio:9000
+      CLAMAV_HOST: clamav
+      CLAMAV_PORT: 3310
       APP_HOST: 0.0.0.0
     ports:
       - '127.0.0.1:${APP_PORT:-4000}:4000'
@@ -75,6 +96,8 @@ services:
       redis:
         condition: service_healthy
       minio:
+        condition: service_started
+      clamav:
         condition: service_started
     # Container hardening
     read_only: true
@@ -87,3 +110,4 @@ volumes:
   postgres-data:
   redis-data:
   minio-data:
+  clamav-data:
