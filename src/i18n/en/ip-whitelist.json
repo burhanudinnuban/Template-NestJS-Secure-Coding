@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "notAllowed": "Access denied: your IP address is not on the list of allowed addresses. Contact the administrator and include the Request ID.",
+    "notFound": "IP whitelist entry not found.",
+    "invalidNetwork": "Invalid IP address or CIDR network.",
+    "duplicate": "This IP address or network is already on the list.",
+    "coveredByMaster": "This address is already part of the master IP list in the server configuration (.env), so it does not need to be added.",
+    "selfLockout": "Change refused: it would block the IP address you are currently using. Add another entry that covers your IP first.",
+    "limitReached": "The IP whitelist has reached its maximum of {max} entries. Combine addresses into one CIDR network.",
+    "expiryInPast": "The expiry time must be in the future."
+  }
+}

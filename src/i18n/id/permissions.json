@@ -41,5 +41,12 @@
     "actions": {
       "read": "Melihat status integrasi pihak ketiga"
     }
+  },
+  "ip-whitelist": {
+    "label": "IP Whitelist",
+    "actions": {
+      "read": "Lihat daftar IP yang diizinkan",
+      "manage": "Tambah, ubah, dan hapus IP yang diizinkan"
+    }
   }
 }

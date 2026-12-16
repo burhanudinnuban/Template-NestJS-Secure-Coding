@@ -26,5 +26,8 @@ export enum AuditAction {
   MENU_CREATED = 'menu.created',
   MENU_UPDATED = 'menu.updated',
   MENU_DELETED = 'menu.deleted',
+  IP_WHITELIST_CREATED = 'ip-whitelist.created',
+  IP_WHITELIST_UPDATED = 'ip-whitelist.updated',
+  IP_WHITELIST_DELETED = 'ip-whitelist.deleted',
   // <generator:audit-actions> (keep this marker: `npm run generate:module` inserts actions here)
 }

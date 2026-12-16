@@ -11,6 +11,8 @@ export class CurrentUserDto extends UserResponseDto {
   permissions: string[];
 
   static from(user: User, access: { permissions: readonly string[] }): CurrentUserDto {
-    return { ...UserResponseDto.fromEntity(user), permissions: [...access.permissions] };
+    return Object.assign(UserResponseDto.fromEntity(user), {
+      permissions: [...access.permissions],
+    });
   }
 }

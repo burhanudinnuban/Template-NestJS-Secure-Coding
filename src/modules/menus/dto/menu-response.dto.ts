@@ -36,6 +36,7 @@ export class MenuResponseDto {
       isSystem: menu.isSystem,
       visibleToAll: menu.visibleToAll,
       requiredPermission: menu.requiredPermission,
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- an unloaded TypeORM relation is undefined at runtime
       roles: (menu.roles ?? []).map((role) => RoleSummaryDto.fromEntity(role)),
       updatedAt: menu.updatedAt,
     };

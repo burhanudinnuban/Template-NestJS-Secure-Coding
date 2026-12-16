@@ -279,7 +279,7 @@ export class ResilientHttpClient {
     return url;
   }
 
-  private buildHeaders(options: HttpRequestOptions<unknown>): Record<string, string> {
+  private buildHeaders(options: HttpRequestOptions): Record<string, string> {
     return {
       accept: 'application/json',
       ...(options.body === undefined ? {} : { 'content-type': 'application/json' }),

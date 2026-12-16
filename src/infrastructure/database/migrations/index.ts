@@ -2,5 +2,10 @@
 // Lists every migration explicitly so they load the same way in the app, the CLI and tests.
 import { InitialSchema1795735370140 } from './1795735370140-InitialSchema.js';
 import { RbacAndMenus1797320237233 } from './1797320237233-RbacAndMenus.js';
+import { IpWhitelist1797389627361 } from './1797389627361-IpWhitelist.js';
 
-export const MIGRATIONS = [InitialSchema1795735370140, RbacAndMenus1797320237233];
+export const MIGRATIONS = [
+  InitialSchema1795735370140,
+  RbacAndMenus1797320237233,
+  IpWhitelist1797389627361,
+];

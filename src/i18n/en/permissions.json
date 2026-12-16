@@ -41,5 +41,12 @@
     "actions": {
       "read": "View third-party integration status"
     }
+  },
+  "ip-whitelist": {
+    "label": "IP whitelist",
+    "actions": {
+      "read": "View allowed IP addresses",
+      "manage": "Add, edit and delete allowed IP addresses"
+    }
   }
 }

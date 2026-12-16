@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isIpNetwork } from '../common/security/ip-address.util.js';
 
 /**
  * Environment variable schema of the CORE application.
@@ -115,6 +116,18 @@ export const throttleEnvSchema = z.object({
   THROTTLE_LIMIT: positiveInt.default(100),
 });
 
+/**
+ * IP allow-list (application layer). The MASTER list lives here, in the environment — it is
+ * always allowed and cannot be changed from the application, so administrators can never lock
+ * the frontend (BFF) or themselves out. Additional addresses are managed at runtime in the
+ * database (`/api/v1/ip-whitelist`).
+ */
+export const ipWhitelistEnvSchema = z.object({
+  IP_WHITELIST_ENABLED: bool.default(true),
+  /** Comma-separated IPs/CIDRs. Required in production; defaults to loopback otherwise. */
+  IP_WHITELIST_MASTER: csv.optional(),
+});
+
 /** Security policy shared by ALL integrations. */
 export const outboundEnvSchema = z.object({
   /** Hosts the app may call (SSRF protection). Mandatory in production. */
@@ -132,6 +145,7 @@ export const envSchema = z
     ...storageEnvSchema.shape,
     ...authEnvSchema.shape,
     ...throttleEnvSchema.shape,
+    ...ipWhitelistEnvSchema.shape,
     ...outboundEnvSchema.shape,
   })
   .superRefine((env, ctx) => {
@@ -144,6 +158,15 @@ export const envSchema = z
     if (env.JWT_ACCESS_SECRET === env.JWT_REFRESH_SECRET) {
       fail('JWT_REFRESH_SECRET', 'must be different from JWT_ACCESS_SECRET');
     }
+    (env.IP_WHITELIST_MASTER ?? []).forEach((entry, index) => {
+      if (!isIpNetwork(entry)) {
+        fail(
+          'IP_WHITELIST_MASTER',
+          `entry #${index + 1} is not a valid IP address or CIDR network ` +
+            '(host bits must be zero; at most /8 for IPv4 and /32 for IPv6)',
+        );
+      }
+    });
 
     // Production hardening: refuse to boot with development-grade settings.
     if (env.NODE_ENV === 'production') {
@@ -155,6 +178,13 @@ export const envSchema = z
       }
       if (!env.APP_FRONTEND_URL.startsWith('https://')) {
         fail('APP_FRONTEND_URL', 'must be an https:// URL in production');
+      }
+      if (env.IP_WHITELIST_ENABLED && !env.IP_WHITELIST_MASTER?.length) {
+        fail(
+          'IP_WHITELIST_MASTER',
+          'is required in production when IP_WHITELIST_ENABLED=true — list the addresses of ' +
+            'the frontend (BFF) servers and of the administrators',
+        );
       }
       const secrets = {
         JWT_ACCESS_SECRET: env.JWT_ACCESS_SECRET,

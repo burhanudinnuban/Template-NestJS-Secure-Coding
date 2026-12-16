@@ -11,7 +11,10 @@
  * After generate/create, `src/infrastructure/database/migrations/index.ts` is regenerated
  * so the new migration is picked up everywhere (app, CLI, tests).
  *
- * ALWAYS review generated SQL before committing it.
+ * ALWAYS review generated SQL before committing it. After generate, the migration-safety check
+ * runs automatically: statements that would break the previous release during a rolling deploy
+ * (DROP/RENAME COLUMN, type changes, NOT NULL without default, ...) are reported — see
+ * docs/API-VERSIONING.md for the expand / contract pattern.
  */
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -25,7 +28,9 @@ const BIN = {
   nest: join(ROOT, 'node_modules', '@nestjs', 'cli', 'bin', 'nest.js'),
   prettier: join(ROOT, 'node_modules', 'prettier', 'bin', 'prettier.cjs'),
   eslint: join(ROOT, 'node_modules', 'eslint', 'bin', 'eslint.js'),
+  vitest: join(ROOT, 'node_modules', 'vitest', 'vitest.mjs'),
 };
+const SAFETY_SPEC = join('src', 'infrastructure', 'database', 'migration-safety.spec.ts');
 
 const [command, name] = process.argv.slice(2);
 
@@ -73,6 +78,16 @@ function writeIndex() {
   writeFileSync(join(MIGRATIONS_DIR, 'index.ts'), content);
 }
 
+function checkSafety() {
+  const safe = run([BIN.vitest, 'run', SAFETY_SPEC], { allowFailure: true });
+  if (!safe) {
+    console.warn(
+      '\nWARNING: the new migration is NOT safe for a zero-downtime deploy (see above).\n' +
+        'Split it into expand / contract steps (docs/API-VERSIONING.md) — `npm test` will fail.',
+    );
+  }
+}
+
 function formatMigrations() {
   run([BIN.eslint, '--fix', MIGRATIONS_DIR], { allowFailure: true });
   run([BIN.prettier, '--write', MIGRATIONS_DIR, '--log-level', 'warn']);
@@ -91,6 +106,7 @@ switch (command) {
     }
     writeIndex();
     formatMigrations();
+    checkSafety();
     console.log('\nMigration generated. REVIEW the SQL, then run: npm run migration:run');
     break;
   }

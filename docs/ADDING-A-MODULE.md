@@ -58,9 +58,17 @@ Langkah setelahnya:
 
 ## Menambah field ke entity yang sudah ada
 
-1. Tambah `@Column(...)` di entity (tentukan `type`, `length`, `nullable`, `name` snake_case).
-2. Tambah ke DTO input (dengan validasi) dan Response DTO jika perlu ditampilkan.
-3. `npm run migration:generate -- AddXxxToYyy` → review → `npm run migration:run`.
+1. Tambah `@Column(...)` di entity (tentukan `type`, `length`, `name` snake_case). Kolom baru di tabel
+   yang sudah berisi data harus `nullable: true` atau punya `default`. Kolom `NOT NULL` tanpa default
+   ditolak cek migration karena mematahkan versi yang sedang berjalan.
+2. Tambah ke DTO input sebagai field **opsional** (dengan validasi) dan ke Response DTO jika perlu
+   ditampilkan. Field input baru yang wajib adalah breaking change dan butuh versi API baru.
+3. `npm run migration:generate -- AddXxxToYyy` → review SQL-nya (generator juga menjalankan cek
+   keamanan migration) → `npm run migration:run`.
+4. `npm run api:contract:update` → commit `api-contract/openapi.json`.
+
+Mengganti nama, tipe, atau menghapus kolom/field: ikuti pola **expand → migrate → contract** di
+[API-VERSIONING.md](API-VERSIONING.md#4-mengubah-kolom-database-expand--migrate--contract).
 
 ## Komunikasi dengan modul lain
 

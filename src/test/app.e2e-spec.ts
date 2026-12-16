@@ -13,7 +13,7 @@ import { AppModule } from '../app.module.js';
 import { setupApp } from '../bootstrap/setup-app.js';
 
 describe('API (e2e)', () => {
-  let app: NestExpressApplication;
+  let app: NestExpressApplication | undefined;
   let server: App;
 
   beforeAll(async () => {

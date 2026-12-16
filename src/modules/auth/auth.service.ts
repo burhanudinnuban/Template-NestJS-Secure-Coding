@@ -149,7 +149,7 @@ export class AuthService {
     }
 
     const user = await this.usersService.findById(payload.sub);
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       await this.sessionService.revoke(payload.sid, payload.sub);
       throw AuthErrors.sessionExpired();
     }
@@ -247,7 +247,7 @@ export class AuthService {
       return; // hourly limit for this address reached: silently ignore
     }
     const user = await this.usersService.findByEmail(email);
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       await this.audit.record({
         action: AuditAction.AUTH_PASSWORD_RESET_REQUESTED,
         meta,
@@ -280,7 +280,7 @@ export class AuthService {
   async resetPassword(dto: ResetPasswordDto, meta: RequestMeta): Promise<void> {
     const userId = await this.passwordReset.consume(dto.token);
     const user = userId ? await this.usersService.findById(userId) : null;
-    if (!user || !user.isActive) {
+    if (!user?.isActive) {
       throw AuthErrors.resetTokenInvalid();
     }
 

@@ -219,7 +219,7 @@ export class MenusService {
       throw MenuErrors.invalidParent();
     }
     const parent = await this.menus.findById(parentId);
-    if (!parent || parent.area !== area || parent.parentId !== null) {
+    if (parent?.area !== area || parent.parentId !== null) {
       throw MenuErrors.invalidParent();
     }
     // A menu that already has children cannot itself become a child (max. depth 2).

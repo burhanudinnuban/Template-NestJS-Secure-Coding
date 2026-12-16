@@ -6,8 +6,13 @@ export interface ErrorDescriptor {
   messageKey: string;
 }
 
+const BAD_REQUEST: ErrorDescriptor = {
+  code: 'BAD_REQUEST',
+  messageKey: 'common.errors.badRequest',
+};
+
 const ERRORS_BY_STATUS: Partial<Record<number, ErrorDescriptor>> = {
-  [HttpStatus.BAD_REQUEST]: { code: 'BAD_REQUEST', messageKey: 'common.errors.badRequest' },
+  [HttpStatus.BAD_REQUEST]: BAD_REQUEST,
   [HttpStatus.UNAUTHORIZED]: { code: 'UNAUTHORIZED', messageKey: 'common.errors.unauthorized' },
   [HttpStatus.FORBIDDEN]: { code: 'FORBIDDEN', messageKey: 'common.errors.forbidden' },
   [HttpStatus.NOT_FOUND]: { code: 'NOT_FOUND', messageKey: 'common.errors.notFound' },
@@ -50,7 +55,7 @@ export function describeHttpStatus(status: number): ErrorDescriptor {
   if (known) {
     return known;
   }
-  return status >= 500 ? INTERNAL_ERROR : ERRORS_BY_STATUS[HttpStatus.BAD_REQUEST]!;
+  return status >= 500 ? INTERNAL_ERROR : BAD_REQUEST;
 }
 
 /** Errors shared by every module. */

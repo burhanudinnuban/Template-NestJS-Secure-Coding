@@ -16,8 +16,8 @@ export class PaginationMetaDto {
  *   @ApiDataResponse(UserResponseDto, { status: 201 })
  *   @ApiDataResponse(RoleResponseDto, { isArray: true })
  */
-export const ApiDataResponse = <TModel extends Type<unknown>>(
-  model: TModel,
+export const ApiDataResponse = (
+  model: Type<unknown>,
   options: { status?: number; description?: string; isArray?: boolean } = {},
 ) =>
   applyDecorators(
@@ -38,7 +38,7 @@ export const ApiDataResponse = <TModel extends Type<unknown>>(
   );
 
 /** Documents a paginated list response `{ success, data: [], meta, requestId }`. */
-export const ApiPaginatedResponse = <TModel extends Type<unknown>>(model: TModel) =>
+export const ApiPaginatedResponse = (model: Type<unknown>) =>
   applyDecorators(
     ApiExtraModels(model, PaginationMetaDto),
     ApiResponse({

@@ -1,0 +1,12 @@
+{
+  "errors": {
+    "notAllowed": "Akses ditolak: alamat IP Anda belum terdaftar di daftar IP yang diizinkan. Hubungi administrator dan sertakan Request ID.",
+    "notFound": "Data IP whitelist tidak ditemukan.",
+    "invalidNetwork": "Alamat IP atau jaringan CIDR tidak valid.",
+    "duplicate": "Alamat IP atau jaringan ini sudah terdaftar.",
+    "coveredByMaster": "Alamat ini sudah termasuk daftar IP master di konfigurasi server (.env), jadi tidak perlu ditambahkan.",
+    "selfLockout": "Perubahan ditolak karena akan memblokir alamat IP yang sedang Anda gunakan. Tambahkan dulu entri lain yang mencakup IP Anda.",
+    "limitReached": "Jumlah entri IP whitelist sudah mencapai batas maksimal ({max}). Gabungkan beberapa alamat ke satu jaringan CIDR.",
+    "expiryInPast": "Waktu kedaluwarsa harus di masa depan."
+  }
+}

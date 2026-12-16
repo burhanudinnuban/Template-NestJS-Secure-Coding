@@ -15,7 +15,8 @@
 │ HTTP request                                                             │
 │  ↓ security headers · CSRF (Fetch Metadata) · CORS · body limit          │  bootstrap/setup-app.ts
 │  ↓ logger (request id)                                                   │  infrastructure/logger
-│  ↓ ThrottlerGuard → JwtAuthGuard → PermissionsGuard                      │  app.module.ts (urutan penting)
+│  ↓ routing /api/v{N} (URI versioning) · DeprecationInterceptor           │  bootstrap/setup-app.ts
+│  ↓ IpWhitelistGuard → ThrottlerGuard → JwtAuthGuard → PermissionsGuard   │  app.module.ts (urutan penting)
 │  ↓ ValidationPipe (DTO whitelist)                                        │  core/core.module.ts
 │  ↓ Controller   — terima input, panggil service, map output ke DTO       │  modules/*/x.controller.ts
 │  ↓ Service      — aturan bisnis, otorisasi level objek, audit, event     │  modules/*/x.service.ts
@@ -114,6 +115,8 @@ Login ──► access token (JWT 15 menit) + refresh token (JWT, rotasi) di coo
 | Config per integrasi (`defineIntegrationConfig`) | Menambah integrasi tidak menyentuh file konfigurasi pusat; tiap integrasi tetap divalidasi saat start |
 | Port & adapter + driver `mock`/`http` untuk integrasi | Vendor bisa diganti tanpa mengubah kode bisnis; development/test tidak bergantung pada sistem vendor |
 | Folder `scripts/` dan `test/` berada di `src/` | Semua kode proyek di satu tempat; `tsconfig.build.json` mengecualikannya dari hasil build |
+| IP whitelist di application layer, guard global **pertama**; master di `.env`, tambahan di database dengan snapshot in-memory | IP tak dikenal ditolak sebelum menyentuh rate limiter/login; tanpa query DB per request; admin tidak bisa terkunci ([IP-WHITELIST.md](IP-WHITELIST.md)) |
+| URI versioning per endpoint + kontrak OpenAPI di-commit + cek migration | Breaking change terdeteksi di `npm test`, bukan di production ([API-VERSIONING.md](API-VERSIONING.md)) |
 
 ## 7. Konvensi kode
 

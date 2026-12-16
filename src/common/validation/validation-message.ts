@@ -25,6 +25,8 @@ export type ValidationMessageKey =
   | 'arrayMinSize'
   | 'arrayMaxSize'
   | 'isObject'
+  | 'isIpNetwork'
+  | 'isISO8601'
   | 'whitelistValidation';
 
 /**

@@ -8,6 +8,7 @@ import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter.js'
 import { ValidationExceptionFilter } from '../common/filters/validation-exception.filter.js';
 import { TimeoutInterceptor } from '../common/interceptors/timeout.interceptor.js';
 import { TransformResponseInterceptor } from '../common/interceptors/transform-response.interceptor.js';
+import { DeprecationInterceptor } from '../common/versioning/deprecation.interceptor.js';
 import { SecurityModule } from '../common/security/security.module.js';
 import { AppConfigModule } from '../config/app-config.module.js';
 import type { AppConfig } from '../config/configuration.js';
@@ -52,6 +53,7 @@ import { RedisThrottlerStorage } from '../infrastructure/redis/redis-throttler.s
     // Filters: the catch-all filter MUST be registered first; specific filters after it.
     { provide: APP_FILTER, useClass: AllExceptionsFilter },
     { provide: APP_FILTER, useClass: ValidationExceptionFilter },
+    { provide: APP_INTERCEPTOR, useClass: DeprecationInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TimeoutInterceptor },
     { provide: APP_INTERCEPTOR, useClass: TransformResponseInterceptor },
   ],

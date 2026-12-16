@@ -18,5 +18,7 @@
   "arrayMinSize": "{property} must contain at least {constraints.0} items.",
   "arrayMaxSize": "{property} must contain at most {constraints.0} items.",
   "isObject": "{property} must be an object.",
+  "isIpNetwork": "{property} must be a valid IP address or CIDR network, e.g. 203.0.113.10 or 10.20.0.0/16 (host bits must be zero; at most /8 for IPv4 and /32 for IPv6).",
+  "isISO8601": "{property} must be a valid ISO 8601 date and time, e.g. 2027-01-31T17:00:00+07:00.",
   "whitelistValidation": "Unknown property {property} is not allowed."
 }

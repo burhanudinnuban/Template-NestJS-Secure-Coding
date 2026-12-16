@@ -1,5 +1,8 @@
 import { type Env, envSchema, parseEnv } from './env.schema.js';
 
+/** Development/test default of IP_WHITELIST_MASTER: requests from the same machine. */
+const LOOPBACK_ADDRESSES = ['127.0.0.1', '::1'];
+
 /**
  * Converts the flat, validated environment into a structured, typed configuration object.
  *
@@ -74,6 +77,11 @@ export function buildConfiguration(env: Env) {
     throttle: {
       ttlMs: env.THROTTLE_TTL_SECONDS * 1000,
       limit: env.THROTTLE_LIMIT,
+    },
+    ipWhitelist: {
+      enabled: env.IP_WHITELIST_ENABLED,
+      /** Always allowed, cannot be changed at runtime (validated in env.schema.ts). */
+      master: env.IP_WHITELIST_MASTER ?? LOOPBACK_ADDRESSES,
     },
     /** Security policy for every outbound call (per-integration settings live with the integration). */
     outbound: {

@@ -25,8 +25,7 @@ export class RoleResponseDto extends RoleSummaryDto {
   @ApiProperty({ type: String, format: 'date-time' }) updatedAt: Date;
 
   static fromRole(role: Role, userCount: number): RoleResponseDto {
-    return {
-      ...RoleSummaryDto.fromEntity(role),
+    return Object.assign(RoleSummaryDto.fromEntity(role), {
       description: role.description,
       isSystem: role.isSystem,
       grantsAllPermissions: grantsAllPermissions(role),
@@ -34,6 +33,6 @@ export class RoleResponseDto extends RoleSummaryDto {
       userCount,
       createdAt: role.createdAt,
       updatedAt: role.updatedAt,
-    };
+    });
   }
 }

@@ -1,0 +1,24 @@
+{
+  // Secure coding standard: problems are shown while typing, and every save
+  // 1) applies ESLint auto-fixes (eslint.config.mjs: strict type-aware TypeScript + security)
+  // 2) formats with Prettier (.prettierrc).
+  // Install the recommended extensions when VS Code asks (.vscode/extensions.json).
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "never"
+  },
+  "eslint.run": "onType",
+  "eslint.validate": ["javascript", "typescript"],
+  "prettier.requireConfig": true,
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  // ESM (nodenext): relative imports need the .js extension.
+  "typescript.preferences.importModuleSpecifierEnding": "js",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "[markdown]": { "files.trimTrailingWhitespace": false },
+  "search.exclude": { "dist": true, "coverage": true }
+}

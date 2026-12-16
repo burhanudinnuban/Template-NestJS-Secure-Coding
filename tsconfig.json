@@ -26,6 +26,6 @@
     "forceConsistentCasingInFileNames": true,
     "types": ["vitest/globals", "node"]
   },
-  "include": ["src/**/*", "vitest.config.ts", "vitest.config.e2e.ts"],
+  "include": ["src/**/*", "vitest.config.ts", "vitest.config.e2e.ts", "vitest.config.contract.ts"],
   "exclude": ["node_modules", "dist", "coverage"]
 }

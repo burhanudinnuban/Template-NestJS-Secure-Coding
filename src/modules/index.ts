@@ -9,6 +9,7 @@ import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
+import { IpWhitelistModule } from './ip-whitelist/ip-whitelist.module.js';
 import { MenusModule } from './menus/menus.module.js';
 import { UsersModule } from './users/users.module.js';
 // <generator:imports>
@@ -16,6 +17,7 @@ import { UsersModule } from './users/users.module.js';
 export const FEATURE_MODULES = [
   AuditModule,
   HealthModule,
+  IpWhitelistModule,
   AccessControlModule,
   UsersModule,
   AuthModule,

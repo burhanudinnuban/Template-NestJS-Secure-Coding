@@ -151,7 +151,7 @@ export class RolesService {
       role.name = dto.name;
     }
     if (dto.description !== undefined) {
-      role.description = dto.description || null;
+      role.description = dto.description === '' ? null : dto.description;
     }
     const saved = await this.roles.save(role);
 

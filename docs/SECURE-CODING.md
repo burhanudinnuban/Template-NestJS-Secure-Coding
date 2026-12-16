@@ -6,9 +6,13 @@ melihat contoh nyatanya.
 
 ## 1. Pemetaan OWASP Top 10
 
+Penomoran di bawah memakai edisi 2021. Pemetaan ke OWASP Top 10:2025, OWASP API Security Top 10,
+CWE Top 25, dan ISO 27001 ada di [SECURITY-COMPLIANCE.md](SECURITY-COMPLIANCE.md).
+
 | OWASP | Kontrol | Implementasi |
 | --- | --- | --- |
 | **A01 Broken Access Control** | Deny by default: route tanpa kebijakan akses ditolak 403 | `PermissionsGuard` global |
+| | Hanya IP terdaftar yang boleh memakai API (master di `.env` + database), fail closed | `IpWhitelistGuard` (guard global pertama), [IP-WHITELIST.md](IP-WHITELIST.md) |
 | | RBAC berbasis permission (role diatur admin, permission didefinisikan di kode) | `@RequirePermissions(...)`, `AccessControlService` |
 | | Anti privilege escalation: hanya bisa memberi/mengelola hak ⊆ hak sendiri | `assertWithinOwnPrivileges()` di `RolesService`, `UsersService` |
 | | Perubahan role berlaku seketika (tidak tersimpan di JWT) | cache Redis ber-versi, `AccessControlService.invalidateAll()` |
@@ -24,10 +28,12 @@ melihat contoh nyatanya.
 | | Escape wildcard LIKE | `escapeLikePattern()` |
 | | Validasi input ketat + tolak properti tak dikenal | `I18nValidationPipe` (`whitelist`, `forbidNonWhitelisted`) |
 | | Larangan `eval`/`new Function`/child process | ESLint (`no-eval`, `security/*`) |
+| | TypeScript strict + ESLint type-aware (`strictTypeChecked`), dicek saat mengetik & di CI | `eslint.config.mjs`, `.vscode/settings.json` |
 | **A04 Insecure Design** | Rate limit per IP + lockout per akun (dihitung atomik sebelum cek password) | `@Throttle`, `LoginAttemptService` |
 | | Lupa password: respons selalu 202, token 256-bit di-hash, 30 menit, sekali pakai (GETDEL) | `PasswordResetService`, `AuthService.requestPasswordReset()` |
 | | Pesan login seragam + timing seragam (anti user enumeration) | `AuthService.login()` + `verifyDummy()` |
 | | Batas ukuran body, file, halaman, timeout request | `APP_BODY_LIMIT`, Multer limits, `MAX_PAGE_SIZE`, `TimeoutInterceptor` |
+| | Deploy tidak mematahkan klien: versi API, kontrak API, migration expand/contract | `@Version`, `@Deprecated`, `api-contract/`, `migration-safety.ts` ([API-VERSIONING.md](API-VERSIONING.md)) |
 | **A05 Security Misconfiguration** | Security header (CSP, nosniff, frame, referrer, HSTS) | `app.useSecurityHeaders()` |
 | | CORS allow-list, wildcard ditolak | `CORS_ORIGINS` + validasi |
 | | Swagger hanya development | `configuration.ts` (`swagger.enabled`) |
@@ -36,6 +42,7 @@ melihat contoh nyatanya.
 | | Production menolak start dengan secret contoh, Redis tanpa password, cookie tidak Secure | `env.schema.ts` |
 | | Container non-root, read-only, tanpa capability | `Dockerfile`, `docker-compose.yml` |
 | **A06 Vulnerable Components** | `npm audit` di CI, lockfile wajib, versi dipin | `npm run audit:deps`, CI `security` job |
+| | Update otomatis, verifikasi tanda tangan paket, SBOM | Dependabot, `npm audit signatures`, artifact `sbom` |
 | **A07 Identification & Auth Failures** | Token di cookie HttpOnly (tidak bisa dibaca JS), prefix `__Host-`/`__Secure-` di HTTPS | `AuthCookieService`, `authCookieNames()` |
 | | Pencabutan semua sesi atomik + epoch (login yang berjalan bersamaan ikut batal) | `SessionService.revokeAllForUser()` |
 | | Access token pendek + refresh rotation + reuse detection | `TokenService`, `SessionService.rotate()` |
@@ -105,8 +112,10 @@ melihat contoh nyatanya.
 - [ ] Tidak ada secret/PII di kode, log, atau pesan error
 - [ ] Teks untuk user memakai i18n (id & en)
 - [ ] Ada unit test untuk aturan bisnis & aturan keamanan yang baru
-- [ ] Migration di-review (jika ada perubahan entity)
-- [ ] npm run lint, typecheck, test lulus; npm audit bersih
+- [ ] Migration di-review (jika ada perubahan entity) dan hanya *expand* (tanpa DROP/RENAME/TYPE/NOT NULL)
+- [ ] Tidak ada breaking change API; jika ada → versi baru + @Deprecated, `api-contract/openapi.json` direview
+- [ ] Endpoint baru tidak memakai @SkipIpWhitelist() (kecuali disetujui security review)
+- [ ] npm run check lulus (format, lint, typecheck, test); npm audit bersih
 ```
 
 ## 4. Kebijakan dependency
@@ -115,4 +124,5 @@ melihat contoh nyatanya.
 - Jangan pakai paket yang membawa kerentanan HIGH/CRITICAL. Jika tidak ada pilihan, dokumentasikan risikonya dan mitigasinya.
 - Jika kerentanan ada di dependency transitif dan perbaikannya hanya berupa downgrade, gunakan `overrides` yang
   sempit di `package.json` (contoh: `"@nestjs/cli": { "minimatch": "11.0.13" }`) dan hapus setelah paket induknya diperbarui.
-- Update dependency rutin (minimal bulanan) melalui PR terpisah.
+- Update dependency rutin (minimal bulanan) melalui PR terpisah. Dependabot membuka PR-nya otomatis.
+- Penanganan CVE (batas waktu perbaikan, langkah, SBOM): [SECURITY-COMPLIANCE.md](SECURITY-COMPLIANCE.md#6-cve--penanganan-kerentanan-dependency).

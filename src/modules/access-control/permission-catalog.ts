@@ -15,6 +15,7 @@
 import { IntegrationPermissions } from '../../integrations/shared/integrations.permissions.js';
 import { AuditPermissions } from '../audit/audit.permissions.js';
 import { FilePermissions } from '../files/files.permissions.js';
+import { IpWhitelistPermissions } from '../ip-whitelist/ip-whitelist.permissions.js';
 import { MenuPermissions } from '../menus/menus.permissions.js';
 import { UserPermissions } from '../users/users.permissions.js';
 import { RolePermissions } from './roles.permissions.js';
@@ -26,6 +27,7 @@ export const PERMISSION_GROUPS = {
   menus: MenuPermissions,
   files: FilePermissions,
   audit: AuditPermissions,
+  'ip-whitelist': IpWhitelistPermissions,
   integrations: IntegrationPermissions,
   // <generator:permission-groups>
 } as const;

@@ -50,6 +50,9 @@ export class RbacAndMenus1797320237233 implements MigrationInterface {
         WHERE u."deleted_at" IS NULL`,
     );
     await queryRunner.query(`ALTER TABLE "users" DROP CONSTRAINT "CHK_users_role"`);
+    // Template baseline: shipped together with the code that reads `user_roles`, before any
+    // production deployment. In a live system this would be a separate, later release.
+    // migration-safety-allow: drop-column -- users.role was moved to user_roles above (baseline)
     await queryRunner.query(`ALTER TABLE "users" DROP COLUMN "role"`);
 
     // ---------- 3. Menus ----------

@@ -18,5 +18,7 @@
   "arrayMinSize": "{property} minimal berisi {constraints.0} item.",
   "arrayMaxSize": "{property} maksimal berisi {constraints.0} item.",
   "isObject": "{property} harus berupa objek.",
+  "isIpNetwork": "{property} harus berupa alamat IP atau jaringan CIDR yang valid, mis. 203.0.113.10 atau 10.20.0.0/16 (bit host harus nol; paling luas /8 untuk IPv4 dan /32 untuk IPv6).",
+  "isISO8601": "{property} harus berupa tanggal dan waktu ISO 8601 yang valid, mis. 2027-01-31T17:00:00+07:00.",
   "whitelistValidation": "Properti {property} tidak dikenal dan tidak boleh dikirim."
 }

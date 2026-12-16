@@ -17,7 +17,8 @@ export function getRequestId(request: Request): string | null {
 
 /** Path without the query string — query strings may contain sensitive data. */
 export function getSafePath(request: Request): string {
-  return (request.originalUrl ?? request.url).split('?')[0] ?? '/';
+  // `||`: test doubles may only set `url`.
+  return (request.originalUrl || request.url).split('?')[0] ?? '/';
 }
 
 export function getRequestMeta(request: Request): RequestMeta {

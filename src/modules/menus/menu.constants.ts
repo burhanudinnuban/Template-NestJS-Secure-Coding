@@ -25,6 +25,7 @@ export const MENU_ICONS = [
   'briefcase',
   'building',
   'clipboard',
+  'globe',
 ] as const;
 
 /** One label per supported language, e.g. `{ id: 'Pengguna', en: 'Users' }`. */

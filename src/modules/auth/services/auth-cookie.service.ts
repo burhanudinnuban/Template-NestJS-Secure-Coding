@@ -68,19 +68,11 @@ export class AuthCookieService {
     value: string,
     options: CookieSerializeOptions,
   ): void {
-    const http = this.adapterHost.httpAdapter;
-    if (!http.setCookie) {
-      throw new Error('The HTTP adapter does not support cookies');
-    }
-    http.setCookie(response, name, value, this.withDefaults(options));
+    this.adapterHost.httpAdapter.setCookie(response, name, value, this.withDefaults(options));
   }
 
   private clear(response: unknown, name: string, options: CookieSerializeOptions): void {
-    const http = this.adapterHost.httpAdapter;
-    if (!http.clearCookie) {
-      throw new Error('The HTTP adapter does not support cookies');
-    }
-    http.clearCookie(response, name, this.withDefaults(options));
+    this.adapterHost.httpAdapter.clearCookie(response, name, this.withDefaults(options));
   }
 
   private withDefaults(options: CookieSerializeOptions): CookieSerializeOptions {

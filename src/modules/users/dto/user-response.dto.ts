@@ -23,6 +23,7 @@ export class UserResponseDto {
       id: user.id,
       email: user.email,
       fullName: user.fullName,
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- an unloaded TypeORM relation is undefined at runtime
       roles: [...(user.roles ?? [])]
         .sort((a, b) => a.name.localeCompare(b.name))
         .map((role) => RoleSummaryDto.fromEntity(role)),

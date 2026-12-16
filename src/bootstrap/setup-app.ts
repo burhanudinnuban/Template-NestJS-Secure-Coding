@@ -2,6 +2,7 @@ import { VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
+import { DEFAULT_API_VERSION } from '../common/versioning/api-version.js';
 import type { AppConfig } from '../config/configuration.js';
 
 /**
@@ -10,7 +11,7 @@ import type { AppConfig } from '../config/configuration.js';
  *  2. CSRF protection based on Fetch Metadata / Origin             — built into Nest 12
  *  3. CORS allow-list
  *  4. Body size limits
- *  5. Global prefix + URI versioning (/api/v1/...)
+ *  5. Global prefix + URI versioning (/api/v1/...) — see docs/API-VERSIONING.md
  *
  * Used by `main.ts` AND by the e2e tests, so tests run against the real configuration.
  */
@@ -48,7 +49,15 @@ export function setupApp(app: NestExpressApplication): void {
       'x-request-id',
       'idempotency-key',
     ],
-    exposedHeaders: ['x-request-id', 'retry-after', 'content-disposition'],
+    // deprecation/sunset/link: API versioning headers (see common/versioning).
+    exposedHeaders: [
+      'x-request-id',
+      'retry-after',
+      'content-disposition',
+      'deprecation',
+      'sunset',
+      'link',
+    ],
     maxAge: 600,
   });
 
@@ -65,6 +74,6 @@ export function setupApp(app: NestExpressApplication): void {
   app.useBodyParser('urlencoded', { limit: appConfig.bodyLimit, extended: false });
 
   app.setGlobalPrefix(appConfig.globalPrefix);
-  app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
+  app.enableVersioning({ type: VersioningType.URI, defaultVersion: DEFAULT_API_VERSION });
   app.enableShutdownHooks();
 }
