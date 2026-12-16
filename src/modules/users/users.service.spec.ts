@@ -1,0 +1,142 @@
+import type { EventEmitter2 } from '@nestjs/event-emitter';
+import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
+import type { PasswordHasher } from '../../common/security/password-hasher.service.js';
+import type { AccessControlService } from '../access-control/access-control.service.js';
+import type { Role } from '../access-control/entities/role.entity.js';
+import { ALL_PERMISSIONS } from '../access-control/permission-catalog.js';
+import type { RolesService } from '../access-control/roles.service.js';
+import type { AuditService } from '../audit/audit.service.js';
+import type { User } from './entities/user.entity.js';
+import { UserEvents } from './events/user.events.js';
+import type { UsersRepository } from './users.repository.js';
+import { UsersService } from './users.service.js';
+
+const meta: RequestMeta = { ip: null, userAgent: null, requestId: null };
+const adminRole = {
+  id: 'role-admin',
+  code: 'admin',
+  name: 'Administrator',
+  permissions: [],
+} as unknown as Role;
+const userRole = {
+  id: 'role-user',
+  code: 'user',
+  name: 'User',
+  permissions: ['files.read'],
+} as unknown as Role;
+
+const admin: AuthenticatedUser = {
+  id: 'admin-1',
+  sessionId: 's1',
+  roles: ['admin'],
+  permissions: [...ALL_PERMISSIONS],
+};
+/** Custom role that may manage users — but is not an admin. */
+const userManager: AuthenticatedUser = {
+  id: 'manager-1',
+  sessionId: 's2',
+  roles: ['user-manager'],
+  permissions: ['users.read', 'users.create', 'users.update', 'users.delete', 'files.read'],
+};
+
+const target = (roles: Role[]): User =>
+  ({ id: 'target-1', email: 't@example.com', fullName: 'T', isActive: true, roles }) as User;
+
+function setup(existing: User = target([userRole])) {
+  const repository = {
+    findById: vi.fn().mockResolvedValue(existing),
+    existsByEmail: vi.fn().mockResolvedValue(false),
+    create: vi.fn((data: Partial<User>) => data),
+    save: vi.fn((data: Partial<User>) => Promise.resolve({ id: 'new-user', ...data })),
+    softDelete: vi.fn(),
+  };
+  const passwordHasher = { hash: vi.fn().mockResolvedValue('hash') };
+  const roles = {
+    getByIds: vi.fn((ids: string[]) =>
+      Promise.resolve([adminRole, userRole].filter((role) => ids.includes(role.id))),
+    ),
+    getDefaultRole: vi.fn().mockResolvedValue(userRole),
+  };
+  const accessControl = { invalidateAll: vi.fn() };
+  const audit = { record: vi.fn() };
+  const events = { emitAsync: vi.fn() };
+  const service = new UsersService(
+    repository as unknown as UsersRepository,
+    passwordHasher as unknown as PasswordHasher,
+    roles as unknown as RolesService,
+    accessControl as unknown as AccessControlService,
+    audit as unknown as AuditService,
+    events as unknown as EventEmitter2,
+  );
+  return { service, repository, accessControl, events };
+}
+
+const newUser = { email: 'new@example.com', fullName: 'New', password: 'Str0ng-Passw0rd!' };
+
+describe('UsersService (RBAC)', () => {
+  it('gives new users the default role when none is specified', async () => {
+    const { service, repository } = setup();
+
+    await service.create(newUser, admin, meta);
+
+    expect(repository.save).toHaveBeenCalledWith(expect.objectContaining({ roles: [userRole] }));
+  });
+
+  it('blocks a user manager from creating an admin (privilege escalation)', async () => {
+    const { service, repository } = setup();
+
+    await expect(
+      service.create({ ...newUser, roleIds: ['role-admin'] }, userManager, meta),
+    ).rejects.toMatchObject({ code: 'ACCESS_EXCEEDS_OWN_PRIVILEGES' });
+    expect(repository.save).not.toHaveBeenCalled();
+  });
+
+  it('blocks a user manager from editing or deleting an admin account', async () => {
+    const { service } = setup(target([adminRole]));
+
+    await expect(
+      service.update('target-1', { isActive: false }, userManager, meta),
+    ).rejects.toMatchObject({ code: 'ACCESS_EXCEEDS_OWN_PRIVILEGES' });
+    await expect(service.remove('target-1', userManager, meta)).rejects.toMatchObject({
+      code: 'ACCESS_EXCEEDS_OWN_PRIVILEGES',
+    });
+  });
+
+  it('refuses to change your own roles', async () => {
+    const { service } = setup({ ...target([adminRole]), id: admin.id });
+
+    await expect(
+      service.update(admin.id, { roleIds: ['role-user'] }, admin, meta),
+    ).rejects.toMatchObject({ code: 'USER_CANNOT_CHANGE_OWN_ACCESS' });
+  });
+
+  it('applies a role change immediately (cache invalidated, no forced logout)', async () => {
+    const { service, accessControl, events } = setup();
+
+    await service.update('target-1', { roleIds: ['role-admin', 'role-user'] }, admin, meta);
+
+    expect(accessControl.invalidateAll).toHaveBeenCalled();
+    expect(events.emitAsync).not.toHaveBeenCalledWith(UserEvents.ACCESS_CHANGED, expect.anything());
+  });
+
+  it('revokes the sessions of a deactivated user', async () => {
+    const { service, events } = setup();
+
+    await service.update('target-1', { isActive: false }, admin, meta);
+
+    expect(events.emitAsync).toHaveBeenCalledWith(
+      UserEvents.ACCESS_CHANGED,
+      expect.objectContaining({ userId: 'target-1', reason: 'deactivated' }),
+    );
+  });
+
+  it('unassigns roles before soft-deleting (deleted users never block a role deletion)', async () => {
+    const { service, repository } = setup();
+
+    await service.remove('target-1', admin, meta);
+
+    expect(repository.save).toHaveBeenCalledWith(expect.objectContaining({ roles: [] }));
+    expect(repository.softDelete).toHaveBeenCalledWith('target-1');
+  });
+});

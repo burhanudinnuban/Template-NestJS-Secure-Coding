@@ -53,6 +53,8 @@ export const appEnvSchema = z.object({
   APP_BODY_LIMIT: z.string().default('1mb'),
   APP_REQUEST_TIMEOUT_MS: positiveInt.default(30_000),
   CORS_ORIGINS: csv.default(['http://localhost:3000']),
+  /** Public URL of the frontend, used to build links in e-mails (e.g. password reset). */
+  APP_FRONTEND_URL: envFields.httpUrl.default('http://localhost:3000'),
   SWAGGER_ENABLED: bool.default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   DEFAULT_LANGUAGE: z.enum(['id', 'en']).default('id'),
@@ -150,6 +152,9 @@ export const envSchema = z
       }
       if (!env.REDIS_PASSWORD) {
         fail('REDIS_PASSWORD', 'is required in production');
+      }
+      if (!env.APP_FRONTEND_URL.startsWith('https://')) {
+        fail('APP_FRONTEND_URL', 'must be an https:// URL in production');
       }
       const secrets = {
         JWT_ACCESS_SECRET: env.JWT_ACCESS_SECRET,

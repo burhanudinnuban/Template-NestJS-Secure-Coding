@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "notFound": "Menu not found.",
+    "codeTaken": "The menu code is already in use.",
+    "invalidParent": "Invalid parent menu. The parent must be a top-level menu in the same area (2 levels at most).",
+    "publicMenuRestricted": "Public menus are visible to everyone and cannot be restricted by role or permission.",
+    "systemMenuLocked": "System menus cannot be deleted, and their path, permission and parent cannot be changed.",
+    "hasChildren": "The menu still has sub-menus. Delete or move them first."
+  }
+}

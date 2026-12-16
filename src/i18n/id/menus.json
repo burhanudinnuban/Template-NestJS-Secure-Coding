@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "notFound": "Menu tidak ditemukan.",
+    "codeTaken": "Kode menu sudah digunakan.",
+    "invalidParent": "Induk menu tidak valid. Induk harus menu tingkat atas di area yang sama (maksimal 2 tingkat).",
+    "publicMenuRestricted": "Menu publik terlihat oleh semua orang dan tidak dapat dibatasi per peran atau hak akses.",
+    "systemMenuLocked": "Menu sistem tidak dapat dihapus, dan tautan, hak akses wajib, serta induknya tidak dapat diubah.",
+    "hasChildren": "Menu masih memiliki submenu. Hapus atau pindahkan submenu terlebih dahulu."
+  }
+}

@@ -1,20 +1,12 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import {
-  IsEmail,
-  IsEnum,
-  IsIn,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsStrongPassword,
-  MaxLength,
-} from 'class-validator';
-import { Role } from '../../../common/enums/role.enum.js';
+import { IsEmail, IsIn, IsNotEmpty, IsString, IsStrongPassword, MaxLength } from 'class-validator';
+import { IsOptionalNotNull } from '../../../common/validation/optional.js';
 import { trim, trimLowercase } from '../../../common/validation/transformers.js';
 import { msg } from '../../../common/validation/validation-message.js';
 import { SUPPORTED_LANGUAGES } from '../../../infrastructure/i18n/app-i18n.module.js';
 import { PASSWORD_MAX_LENGTH, PASSWORD_POLICY } from '../users.constants.js';
+import { IsRoleIdList, MAX_ROLES_PER_USER } from './role-ids.validation.js';
 
 /**
  * Input DTO. Only the properties declared here are accepted
@@ -43,13 +35,18 @@ export class CreateUserDto {
   @IsStrongPassword(PASSWORD_POLICY, msg('isStrongPassword'))
   password: string;
 
-  @ApiPropertyOptional({ enum: Role, default: Role.USER })
-  @IsOptional()
-  @IsEnum(Role, msg('isEnum'))
-  role?: Role;
+  @ApiPropertyOptional({
+    type: [String],
+    format: 'uuid',
+    maxItems: MAX_ROLES_PER_USER,
+    description: 'Role ids (GET /roles/assignable). Default: the "user" role.',
+  })
+  @IsOptionalNotNull()
+  @IsRoleIdList()
+  roleIds?: string[];
 
   @ApiPropertyOptional({ enum: SUPPORTED_LANGUAGES, default: 'id' })
-  @IsOptional()
+  @IsOptionalNotNull()
   @IsIn(SUPPORTED_LANGUAGES, msg('isIn'))
   preferredLanguage?: string;
 }

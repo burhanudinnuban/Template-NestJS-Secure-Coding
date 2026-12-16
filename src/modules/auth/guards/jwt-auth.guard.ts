@@ -3,6 +3,7 @@ import { Reflector } from '@nestjs/core';
 import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
 import { CommonErrors } from '../../../common/exceptions/common.errors.js';
 import type { AuthenticatedRequest } from '../../../common/http/request.utils.js';
+import { AccessControlService } from '../../access-control/access-control.service.js';
 import { AuthErrors } from '../auth.errors.js';
 import { AuthCookieService } from '../services/auth-cookie.service.js';
 import { SessionService } from '../services/session.service.js';
@@ -10,7 +11,8 @@ import { TokenService } from '../services/token.service.js';
 
 /**
  * Global authentication guard — every route requires a valid session unless it is
- * marked with `@Public()` (secure by default).
+ * marked with `@Public()` (secure by default). It also loads the user's roles and
+ * permissions, which `PermissionsGuard` (runs next) checks against the route's policy.
  *
  * Accepted credentials:
  *   1. access-token HttpOnly cookie (`access_token`, or `__Host-access_token` over HTTPS)
@@ -23,6 +25,7 @@ export class JwtAuthGuard implements CanActivate {
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
     private readonly authCookies: AuthCookieService,
+    private readonly accessControl: AccessControlService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -45,7 +48,14 @@ export class JwtAuthGuard implements CanActivate {
       throw AuthErrors.sessionExpired();
     }
 
-    request.user = { id: payload.sub, role: payload.role, sessionId: payload.sid };
+    // Roles and permissions are resolved per request (cached in Redis), never from the token.
+    const access = await this.accessControl.getUserAccess(payload.sub);
+    request.user = {
+      id: payload.sub,
+      sessionId: payload.sid,
+      roles: access.roles,
+      permissions: access.permissions,
+    };
     return true;
   }
 

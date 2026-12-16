@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Scaffolds a new CRUD feature module that follows the project standard
- * (controller -> service -> repository, DTOs, errors, i18n, audit, unit test).
+ * (controller -> service -> repository, DTOs, errors, permissions, i18n, audit, unit test).
  *
  *   npm run generate:module -- project
  *   npm run generate:module -- category --plural categories
@@ -10,6 +10,7 @@
  *   1. Adjust the entity / DTOs to your domain.
  *   2. npm run migration:generate -- Create<Name>Table   (then review the SQL)
  *   3. npm run migration:run
+ *   4. Give the new permissions to roles (Roles page) and add a menu (Menus page).
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,6 +55,18 @@ if (existsSync(moduleDir)) {
 
 // ---------- Files ----------
 const files = {
+  [`${n.kebabPlural}.permissions.ts`]: `/**
+ * Permissions of the ${n.kebabPlural} module (registered in
+ * src/modules/access-control/permission-catalog.ts). Assign them to roles in the Roles page.
+ */
+export const ${n.pascal}Permissions = {
+  READ: '${n.kebabPlural}.read',
+  CREATE: '${n.kebabPlural}.create',
+  UPDATE: '${n.kebabPlural}.update',
+  DELETE: '${n.kebabPlural}.delete',
+} as const;
+`,
+
   [`${n.kebabPlural}.module.ts`]: `import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ${n.pascal} } from './entities/${n.kebab}.entity.js';
@@ -313,9 +326,8 @@ export class ${n.pascalPlural}Service {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, ReqMeta, Roles } from '../../common/decorators/index.js';
+import { CurrentUser, ReqMeta } from '../../common/decorators/index.js';
 import type { PaginatedResult } from '../../common/dto/paginated-result.js';
-import { Role } from '../../common/enums/role.enum.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
 import {
@@ -326,11 +338,13 @@ import { Create${n.pascal}Dto } from './dto/create-${n.kebab}.dto.js';
 import { ${n.pascal}ResponseDto } from './dto/${n.kebab}-response.dto.js';
 import { Query${n.pascalPlural}Dto } from './dto/query-${n.kebabPlural}.dto.js';
 import { Update${n.pascal}Dto } from './dto/update-${n.kebab}.dto.js';
+import { RequirePermissions } from '../access-control/decorators/access-policy.decorator.js';
+import { ${n.pascal}Permissions } from './${n.kebabPlural}.permissions.js';
 import { ${n.pascalPlural}Service } from './${n.kebabPlural}.service.js';
 
 /**
- * Every route requires authentication by default.
- * Write operations are restricted to admins — adjust @Roles to your needs.
+ * Every route declares the permission it needs (deny by default).
+ * Administrators decide which roles get these permissions in the Roles page.
  */
 @ApiTags('${n.title}')
 @ApiCookieAuth()
@@ -340,6 +354,7 @@ export class ${n.pascalPlural}Controller {
   constructor(private readonly ${n.camelPlural}Service: ${n.pascalPlural}Service) {}
 
   @Get()
+  @RequirePermissions(${n.pascal}Permissions.READ)
   @ApiPaginatedResponse(${n.pascal}ResponseDto)
   async list(@Query() query: Query${n.pascalPlural}Dto): Promise<PaginatedResult<${n.pascal}ResponseDto>> {
     const result = await this.${n.camelPlural}Service.list(query);
@@ -347,13 +362,14 @@ export class ${n.pascalPlural}Controller {
   }
 
   @Get(':id')
+  @RequirePermissions(${n.pascal}Permissions.READ)
   @ApiDataResponse(${n.pascal}ResponseDto)
   async getById(@Param('id', ParseUUIDPipe) id: string): Promise<${n.pascal}ResponseDto> {
     return ${n.pascal}ResponseDto.fromEntity(await this.${n.camelPlural}Service.getById(id));
   }
 
   @Post()
-  @Roles(Role.ADMIN)
+  @RequirePermissions(${n.pascal}Permissions.CREATE)
   @ApiDataResponse(${n.pascal}ResponseDto, { status: HttpStatus.CREATED })
   async create(
     @Body() dto: Create${n.pascal}Dto,
@@ -364,7 +380,7 @@ export class ${n.pascalPlural}Controller {
   }
 
   @Patch(':id')
-  @Roles(Role.ADMIN)
+  @RequirePermissions(${n.pascal}Permissions.UPDATE)
   @ApiDataResponse(${n.pascal}ResponseDto)
   async update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -378,7 +394,7 @@ export class ${n.pascalPlural}Controller {
   }
 
   @Delete(':id')
-  @Roles(Role.ADMIN)
+  @RequirePermissions(${n.pascal}Permissions.DELETE)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   async remove(
@@ -391,15 +407,20 @@ export class ${n.pascalPlural}Controller {
 }
 `,
 
-  [`${n.kebabPlural}.service.spec.ts`]: `import { Role } from '../../common/enums/role.enum.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
+  [`${n.kebabPlural}.service.spec.ts`]: `import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
 import type { AuditService } from '../audit/audit.service.js';
 import type { ${n.pascal} } from './entities/${n.kebab}.entity.js';
 import type { ${n.pascalPlural}Repository } from './${n.kebabPlural}.repository.js';
+import { ${n.pascal}Permissions } from './${n.kebabPlural}.permissions.js';
 import { ${n.pascalPlural}Service } from './${n.kebabPlural}.service.js';
 
-const actor: AuthenticatedUser = { id: 'user-1', role: Role.ADMIN, sessionId: 's1' };
+const actor: AuthenticatedUser = {
+  id: 'user-1',
+  sessionId: 's1',
+  roles: ['admin'],
+  permissions: Object.values(${n.pascal}Permissions),
+};
 const meta: RequestMeta = { ip: null, userAgent: null, requestId: null };
 
 function setup() {
@@ -479,10 +500,40 @@ insertAtMarker(
   ].join('\n'),
 );
 
+// Permission catalog + labels (translate them in src/i18n/<lang>/permissions.json).
+const catalog = join(SRC, 'modules', 'access-control', 'permission-catalog.ts');
+insertAtMarker(
+  catalog,
+  '// <generator:permission-imports>',
+  `import { ${n.pascal}Permissions } from '../${n.kebabPlural}/${n.kebabPlural}.permissions.js';`,
+);
+insertAtMarker(
+  catalog,
+  '  // <generator:permission-groups>',
+  `  ${/^[a-z][a-z0-9]*$/.test(n.kebabPlural) ? n.kebabPlural : `'${n.kebabPlural}'`}: ${n.pascal}Permissions,`,
+);
+const permissionLabels = {
+  id: { read: `Melihat ${n.title}`, create: `Menambah ${n.title}`, update: `Mengubah ${n.title}`, delete: `Menghapus ${n.title}` },
+  en: { read: `View ${n.title}`, create: `Create ${n.title}`, update: `Edit ${n.title}`, delete: `Delete ${n.title}` },
+};
+for (const [lang, actions] of Object.entries(permissionLabels)) {
+  const file = join(SRC, 'i18n', lang, 'permissions.json');
+  const labels = JSON.parse(readFileSync(file, 'utf8'));
+  labels[n.kebabPlural] = { label: n.title, actions };
+  writeFileSync(file, `${JSON.stringify(labels, null, 2)}\n`);
+}
+
 // Format the generated code with the project's Prettier config.
 spawnSync(
   process.execPath,
-  [join(ROOT, 'node_modules', 'prettier', 'bin', 'prettier.cjs'), '--write', moduleDir, '--log-level', 'warn'],
+  [
+    join(ROOT, 'node_modules', 'prettier', 'bin', 'prettier.cjs'),
+    '--write',
+    moduleDir,
+    catalog,
+    '--log-level',
+    'warn',
+  ],
   { cwd: ROOT, stdio: 'inherit' },
 );
 
@@ -491,7 +542,9 @@ console.log('\nNext steps:');
 console.log(`  1. Adjust the entity and DTOs in src/modules/${n.kebabPlural}/`);
 console.log(`  2. npm run migration:generate -- Create${n.pascalPlural}Table   (review the SQL!)`);
 console.log('  3. npm run migration:run');
-console.log(`  4. Translate messages in src/i18n/{id,en}/${n.kebabPlural}.json`);
+console.log(`  4. Translate messages in src/i18n/{id,en}/${n.kebabPlural}.json and permissions.json`);
+console.log(`  5. Roles page: give ${n.kebabPlural}.* permissions to the roles that need them`);
+console.log(`  6. Menus page: add a menu (path /${n.kebabPlural}, permission ${n.kebabPlural}.read)`);
 
 // ---------- Helpers ----------
 function insertAtMarker(file, marker, text) {

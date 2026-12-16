@@ -4,7 +4,6 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
 import { PaginatedResult } from '../../common/dto/paginated-result.js';
-import { Role } from '../../common/enums/role.enum.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
 import { sha256 } from '../../common/security/crypto.util.js';
@@ -18,6 +17,7 @@ import {
 import { AuditAction } from '../audit/audit-action.enum.js';
 import { AuditService } from '../audit/audit.service.js';
 import type { StoredFile } from './entities/stored-file.entity.js';
+import { FilePermissions } from './files.permissions.js';
 import { FileErrors } from './files.errors.js';
 import { FilesRepository } from './files.repository.js';
 import type { UploadedFileInput } from './interfaces/uploaded-file.interface.js';
@@ -98,8 +98,8 @@ export class FilesService {
     query: PaginationQueryDto,
     actor: AuthenticatedUser,
   ): Promise<PaginatedResult<StoredFile>> {
-    // Regular users only see their own files; admins see everything.
-    const ownerFilter = actor.role === Role.ADMIN ? undefined : actor.id;
+    // Users only see their own files, unless they may manage every user's files.
+    const ownerFilter = canManageAllFiles(actor) ? undefined : actor.id;
     const [items, total] = await this.files.findPaginated(query, ownerFilter);
     return PaginatedResult.of(items, total, query.page, query.limit);
   }
@@ -150,7 +150,7 @@ export class FilesService {
    */
   private async findAccessibleFile(id: string, actor: AuthenticatedUser): Promise<StoredFile> {
     const file = await this.files.findById(id);
-    if (!file || (file.ownerId !== actor.id && actor.role !== Role.ADMIN)) {
+    if (!file || (file.ownerId !== actor.id && !canManageAllFiles(actor))) {
       throw FileErrors.notFound();
     }
     return file;
@@ -168,4 +168,8 @@ export class FilesService {
       throw FileErrors.contentMismatch();
     }
   }
+}
+
+function canManageAllFiles(actor: AuthenticatedUser): boolean {
+  return actor.permissions.includes(FilePermissions.MANAGE_ALL);
 }

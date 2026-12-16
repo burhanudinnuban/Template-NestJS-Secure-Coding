@@ -15,6 +15,11 @@ export class NotificationService {
   ) {}
 
   async enqueue(message: NotificationMessage): Promise<void> {
-    await this.queue.add(message.type, message);
+    await this.queue.add(
+      message.type,
+      message,
+      // Do not keep secrets (reset links...) in Redis after the job is done.
+      message.sensitive ? { removeOnComplete: true, removeOnFail: true } : undefined,
+    );
   }
 }

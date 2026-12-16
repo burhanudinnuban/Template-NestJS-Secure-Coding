@@ -33,7 +33,9 @@ import {
   ApiDataResponse,
   ApiPaginatedResponse,
 } from '../../common/swagger/api-response.decorators.js';
+import { RequirePermissions } from '../access-control/decorators/access-policy.decorator.js';
 import { FileResponseDto } from './dto/file-response.dto.js';
+import { FilePermissions } from './files.permissions.js';
 import { FilesService } from './files.service.js';
 import type { UploadedFileInput } from './interfaces/uploaded-file.interface.js';
 
@@ -45,6 +47,7 @@ export class FilesController {
   constructor(private readonly filesService: FilesService) {}
 
   @Post()
+  @RequirePermissions(FilePermissions.WRITE)
   @RequestTimeout(120_000)
   @UseInterceptors(FileInterceptor('file'))
   @ApiConsumes('multipart/form-data')
@@ -65,6 +68,7 @@ export class FilesController {
   }
 
   @Get()
+  @RequirePermissions(FilePermissions.READ)
   @ApiPaginatedResponse(FileResponseDto)
   async list(
     @Query() query: PaginationQueryDto,
@@ -75,6 +79,7 @@ export class FilesController {
   }
 
   @Get(':id')
+  @RequirePermissions(FilePermissions.READ)
   @ApiDataResponse(FileResponseDto)
   async getById(
     @Param('id', ParseUUIDPipe) id: string,
@@ -85,6 +90,7 @@ export class FilesController {
 
   /** Streams the file through the API, so access control is always enforced. */
   @Get(':id/download')
+  @RequirePermissions(FilePermissions.READ)
   @RequestTimeout(120_000)
   @Header('Cache-Control', 'private, no-store')
   @ApiProduces('application/octet-stream')
@@ -102,6 +108,7 @@ export class FilesController {
   }
 
   @Delete(':id')
+  @RequirePermissions(FilePermissions.WRITE)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   async remove(

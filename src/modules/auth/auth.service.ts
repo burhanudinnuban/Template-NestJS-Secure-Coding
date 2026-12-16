@@ -1,31 +1,43 @@
 import { randomUUID } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { normalizeEmail } from '../../common/database/query.utils.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
 import { sha256 } from '../../common/security/crypto.util.js';
 import { PasswordHasher } from '../../common/security/password-hasher.service.js';
 import type { AppConfig } from '../../config/configuration.js';
+import { AccessControlService } from '../access-control/access-control.service.js';
+import type { UserAccess } from '../access-control/effective-access.js';
 import { AuditAction } from '../audit/audit-action.enum.js';
 import { AuditService } from '../audit/audit.service.js';
+import type { UpdateProfileDto } from '../users/dto/update-profile.dto.js';
 import type { User } from '../users/entities/user.entity.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthErrors } from './auth.errors.js';
+import { AuthEvents, PasswordResetRequestedEvent } from './auth.events.js';
 import type { ChangePasswordDto } from './dto/change-password.dto.js';
 import type { LoginDto } from './dto/login.dto.js';
+import type { ResetPasswordDto } from './dto/reset-password.dto.js';
 import type { IssuedTokens } from './interfaces/token-payload.interface.js';
 import { LoginAttemptService } from './services/login-attempt.service.js';
-import { SessionService } from './services/session.service.js';
+import {
+  PASSWORD_RESET_TTL_SECONDS,
+  PasswordResetService,
+} from './services/password-reset.service.js';
+import { type SessionInfo, SessionService } from './services/session.service.js';
 import { TokenService } from './services/token.service.js';
 
 export interface AuthResult {
   user: User;
+  access: UserAccess;
   tokens: IssuedTokens;
 }
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
   private readonly accessTtlSeconds: number;
 
   constructor(
@@ -34,11 +46,16 @@ export class AuthService {
     private readonly tokenService: TokenService,
     private readonly sessionService: SessionService,
     private readonly loginAttempts: LoginAttemptService,
+    private readonly passwordReset: PasswordResetService,
+    private readonly accessControl: AccessControlService,
     private readonly audit: AuditService,
+    private readonly events: EventEmitter2,
     config: ConfigService<AppConfig, true>,
   ) {
     this.accessTtlSeconds = config.get('auth.accessTtlSeconds', { infer: true });
   }
+
+  // ---------- Sign in / out ----------
 
   async login(dto: LoginDto, meta: RequestMeta): Promise<AuthResult> {
     const email = normalizeEmail(dto.email);
@@ -100,7 +117,7 @@ export class AuthService {
     );
 
     await this.audit.record({ action: AuditAction.AUTH_LOGIN_SUCCESS, actorId: user.id, meta });
-    return { user, tokens };
+    return { user, access: await this.accessControl.getUserAccess(user.id), tokens };
   }
 
   /**
@@ -138,7 +155,7 @@ export class AuthService {
     }
 
     const tokens = await this.issueTokens(user, payload.sid, newJti, rotation.remainingSeconds);
-    return { user, tokens };
+    return { user, access: await this.accessControl.getUserAccess(user.id), tokens };
   }
 
   /** Revokes the session identified by the refresh token (works even if the access token expired). */
@@ -151,8 +168,42 @@ export class AuthService {
     await this.audit.record({ action: AuditAction.AUTH_LOGOUT, actorId: payload.sub, meta });
   }
 
-  async getProfile(user: AuthenticatedUser): Promise<User> {
-    return this.usersService.getById(user.id);
+  /** Signs the user out on every device (e.g. after losing a laptop). */
+  async logoutAll(actor: AuthenticatedUser, meta: RequestMeta): Promise<void> {
+    await this.sessionService.revokeAllForUser(actor.id);
+    await this.audit.record({ action: AuditAction.AUTH_LOGOUT_ALL, actorId: actor.id, meta });
+  }
+
+  // ---------- Own account ----------
+
+  async getProfile(actor: AuthenticatedUser): Promise<User> {
+    return this.usersService.getById(actor.id);
+  }
+
+  updateProfile(actor: AuthenticatedUser, dto: UpdateProfileDto, meta: RequestMeta): Promise<User> {
+    return this.usersService.updateProfile(actor.id, dto, meta);
+  }
+
+  listSessions(actor: AuthenticatedUser): Promise<SessionInfo[]> {
+    return this.sessionService.listForUser(actor.id);
+  }
+
+  /** Revokes one of the actor's OWN sessions. Someone else's session id gives 404. */
+  async revokeSession(
+    actor: AuthenticatedUser,
+    sessionId: string,
+    meta: RequestMeta,
+  ): Promise<void> {
+    if (!(await this.sessionService.belongsTo(sessionId, actor.id))) {
+      throw AuthErrors.sessionNotFound();
+    }
+    await this.sessionService.revoke(sessionId, actor.id);
+    await this.audit.record({
+      action: AuditAction.AUTH_SESSION_REVOKED,
+      actorId: actor.id,
+      meta,
+      metadata: { sessionId },
+    });
   }
 
   /** Changes the password and logs the user out of ALL sessions. */
@@ -177,6 +228,73 @@ export class AuthService {
     await this.audit.record({ action: AuditAction.AUTH_PASSWORD_CHANGED, actorId: user.id, meta });
   }
 
+  // ---------- Forgot / reset password ----------
+
+  /**
+   * Starts the "forgot password" flow. The work is deliberately NOT awaited: the HTTP
+   * response must look and take the same whether or not the e-mail exists, otherwise
+   * attackers could find out which addresses have an account (user enumeration).
+   */
+  requestPasswordReset(email: string, meta: RequestMeta): void {
+    void this.sendPasswordReset(normalizeEmail(email), meta).catch((error: unknown) =>
+      this.logger.error({ err: error }, 'Password reset request failed'),
+    );
+  }
+
+  /** The awaited part of `requestPasswordReset` (public for unit tests). */
+  async sendPasswordReset(email: string, meta: RequestMeta): Promise<void> {
+    if (!(await this.passwordReset.registerRequest(email))) {
+      return; // hourly limit for this address reached: silently ignore
+    }
+    const user = await this.usersService.findByEmail(email);
+    if (!user || !user.isActive) {
+      await this.audit.record({
+        action: AuditAction.AUTH_PASSWORD_RESET_REQUESTED,
+        meta,
+        metadata: { emailHash: sha256(email), outcome: 'unknown_or_inactive' },
+      });
+      return;
+    }
+
+    const token = await this.passwordReset.createToken(user.id);
+    await this.events.emitAsync(
+      AuthEvents.PASSWORD_RESET_REQUESTED,
+      new PasswordResetRequestedEvent(
+        user.id,
+        user.email,
+        user.fullName,
+        user.preferredLanguage,
+        token,
+        PASSWORD_RESET_TTL_SECONDS / 60,
+      ),
+    );
+    await this.audit.record({
+      action: AuditAction.AUTH_PASSWORD_RESET_REQUESTED,
+      actorId: user.id,
+      meta,
+      metadata: { outcome: 'sent' },
+    });
+  }
+
+  /** Sets a new password with a one-time token and logs the user out everywhere. */
+  async resetPassword(dto: ResetPasswordDto, meta: RequestMeta): Promise<void> {
+    const userId = await this.passwordReset.consume(dto.token);
+    const user = userId ? await this.usersService.findById(userId) : null;
+    if (!user || !user.isActive) {
+      throw AuthErrors.resetTokenInvalid();
+    }
+
+    await this.usersService.updatePasswordHash(
+      user.id,
+      await this.passwordHasher.hash(dto.newPassword),
+    );
+    await this.sessionService.revokeAllForUser(user.id);
+    await this.loginAttempts.reset(user.email);
+    await this.audit.record({ action: AuditAction.AUTH_PASSWORD_RESET, actorId: user.id, meta });
+  }
+
+  // ---------- Helpers ----------
+
   private async issueTokens(
     user: User,
     sessionId: string,
@@ -184,7 +302,7 @@ export class AuthService {
     refreshExpiresInSeconds: number,
   ): Promise<IssuedTokens> {
     const [accessToken, refreshToken] = await Promise.all([
-      this.tokenService.signAccessToken({ sub: user.id, sid: sessionId, role: user.role }),
+      this.tokenService.signAccessToken({ sub: user.id, sid: sessionId }),
       this.tokenService.signRefreshToken(
         { sub: user.id, sid: sessionId, jti: refreshJti },
         refreshExpiresInSeconds,

@@ -13,5 +13,10 @@
   "maxLength": "{property} maksimal {constraints.0} karakter.",
   "matches": "Format {property} tidak valid.",
   "isStrongPassword": "{property} minimal 12 karakter dan wajib mengandung huruf besar, huruf kecil, angka, dan simbol.",
+  "isArray": "{property} harus berupa daftar.",
+  "arrayUnique": "{property} tidak boleh berisi nilai ganda.",
+  "arrayMinSize": "{property} minimal berisi {constraints.0} item.",
+  "arrayMaxSize": "{property} maksimal berisi {constraints.0} item.",
+  "isObject": "{property} harus berupa objek.",
   "whitelistValidation": "Properti {property} tidak dikenal dan tidak boleh dikirim."
 }

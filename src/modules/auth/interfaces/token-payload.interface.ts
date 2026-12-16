@@ -1,10 +1,11 @@
-import type { Role } from '../../../common/enums/role.enum.js';
-
-/** Claims of the short-lived access token. Keep it minimal — JWTs are only signed, not encrypted. */
+/**
+ * Claims of the short-lived access token. Keep it minimal — JWTs are only signed, not
+ * encrypted. Roles/permissions are deliberately NOT in the token: they are loaded on every
+ * request (cached), so an administrator's change applies immediately.
+ */
 export interface AccessTokenPayload {
   sub: string; // user id
   sid: string; // session id
-  role: Role;
   typ: 'access';
 }
 

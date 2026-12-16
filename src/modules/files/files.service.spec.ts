@@ -1,5 +1,4 @@
 import type { ConfigService } from '@nestjs/config';
-import { Role } from '../../common/enums/role.enum.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
 import type { AppConfig } from '../../config/configuration.js';
@@ -10,9 +9,26 @@ import type { FilesRepository } from './files.repository.js';
 import { FilesService } from './files.service.js';
 
 const meta: RequestMeta = { ip: null, userAgent: null, requestId: null };
-const owner: AuthenticatedUser = { id: 'owner-1', role: Role.USER, sessionId: 's1' };
-const otherUser: AuthenticatedUser = { id: 'other-1', role: Role.USER, sessionId: 's2' };
-const admin: AuthenticatedUser = { id: 'admin-1', role: Role.ADMIN, sessionId: 's3' };
+const userPermissions = ['files.read', 'files.write'];
+const owner: AuthenticatedUser = {
+  id: 'owner-1',
+  sessionId: 's1',
+  roles: ['user'],
+  permissions: userPermissions,
+};
+const otherUser: AuthenticatedUser = {
+  id: 'other-1',
+  sessionId: 's2',
+  roles: ['user'],
+  permissions: userPermissions,
+};
+/** Any role with `files.manage-all` (e.g. admin) may access every file. */
+const admin: AuthenticatedUser = {
+  id: 'admin-1',
+  sessionId: 's3',
+  roles: ['admin'],
+  permissions: [...userPermissions, 'files.manage-all'],
+};
 
 const PNG_BYTES = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00]);
 

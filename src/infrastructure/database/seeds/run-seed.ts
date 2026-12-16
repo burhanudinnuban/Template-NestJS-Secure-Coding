@@ -1,5 +1,5 @@
 /**
- * Seeds the first administrator account.
+ * Seeds the first administrator account (with the `admin` role).
  *
  *   npm run seed
  *
@@ -10,8 +10,8 @@ import 'reflect-metadata';
 import { existsSync } from 'node:fs';
 import { isStrongPassword } from 'class-validator';
 import { z } from 'zod';
-import { Role } from '../../../common/enums/role.enum.js';
 import { PasswordHasher } from '../../../common/security/password-hasher.service.js';
+import { SystemRoles } from '../../../modules/access-control/system-roles.js';
 import { PASSWORD_POLICY } from '../../../modules/users/users.constants.js';
 import dataSource from '../data-source.js';
 
@@ -48,12 +48,27 @@ async function seed(): Promise<void> {
       return;
     }
 
-    const passwordHash = await new PasswordHasher().hash(seedEnv.SEED_ADMIN_PASSWORD);
-    // Parameterized query ($1, $2, ...) — never concatenate values into SQL.
-    await dataSource.query(
-      'INSERT INTO users (email, full_name, password_hash, role) VALUES ($1, $2, $3, $4)',
-      [email, seedEnv.SEED_ADMIN_NAME, passwordHash, Role.ADMIN],
+    const adminRole: { id: string }[] = await dataSource.query(
+      'SELECT id FROM roles WHERE code = $1',
+      [SystemRoles.ADMIN],
     );
+    const adminRoleId = adminRole[0]?.id;
+    if (!adminRoleId) {
+      throw new Error('Role "admin" not found — run the migrations first (npm run migration:run)');
+    }
+
+    const passwordHash = await new PasswordHasher().hash(seedEnv.SEED_ADMIN_PASSWORD);
+    // Parameterized queries ($1, $2, ...) — never concatenate values into SQL.
+    await dataSource.transaction(async (manager) => {
+      const inserted: { id: string }[] = await manager.query(
+        'INSERT INTO users (email, full_name, password_hash) VALUES ($1, $2, $3) RETURNING id',
+        [email, seedEnv.SEED_ADMIN_NAME, passwordHash],
+      );
+      await manager.query('INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)', [
+        inserted[0]?.id,
+        adminRoleId,
+      ]);
+    });
     process.stdout.write(`Admin ${email} created.\n`);
   } finally {
     await dataSource.destroy();

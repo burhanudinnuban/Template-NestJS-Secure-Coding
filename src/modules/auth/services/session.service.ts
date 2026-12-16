@@ -14,6 +14,14 @@ interface SessionRecord {
   userAgent: string | null;
 }
 
+/** A session as shown to its owner ("where am I logged in?"). */
+export interface SessionInfo {
+  id: string;
+  createdAt: string;
+  ip: string | null;
+  userAgent: string | null;
+}
+
 export type RotateResult =
   { status: 'rotated'; remainingSeconds: number } | { status: 'reused' } | { status: 'missing' };
 
@@ -97,6 +105,42 @@ export class SessionService {
     return (await this.redis.exists(this.sessionKey(sessionId))) === 1;
   }
 
+  /** Active sessions of a user, newest first. Expired ids are pruned from the index. */
+  async listForUser(userId: string): Promise<SessionInfo[]> {
+    const setKey = this.userSessionsKey(userId);
+    const ids = await this.redis.smembers(setKey);
+    if (ids.length === 0) {
+      return [];
+    }
+    const records = await this.redis.mget(ids.map((id) => this.sessionKey(id)));
+
+    const sessions: SessionInfo[] = [];
+    const expired: string[] = [];
+    ids.forEach((id, index) => {
+      const record = this.parse(records[index] ?? null);
+      if (record?.userId === userId) {
+        sessions.push({
+          id,
+          createdAt: record.createdAt,
+          ip: record.ip,
+          userAgent: record.userAgent,
+        });
+      } else {
+        expired.push(id);
+      }
+    });
+    if (expired.length > 0) {
+      await this.redis.srem(setKey, ...expired);
+    }
+    return sessions.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  /** True when the session exists AND belongs to the user (object-level authorization). */
+  async belongsTo(sessionId: string, userId: string): Promise<boolean> {
+    const record = this.parse(await this.redis.get(this.sessionKey(sessionId)));
+    return record?.userId === userId;
+  }
+
   async rotate(sessionId: string, expectedJti: string, newJti: string): Promise<RotateResult> {
     const result = Number(
       await this.redis.eval(ROTATE_SCRIPT, 1, this.sessionKey(sessionId), expectedJti, newJti),
@@ -139,6 +183,17 @@ export class SessionService {
    */
   async getEpoch(userId: string): Promise<number> {
     return Number((await this.redis.get(this.epochKey(userId))) ?? 0);
+  }
+
+  private parse(raw: string | null): SessionRecord | null {
+    if (!raw) {
+      return null;
+    }
+    try {
+      return JSON.parse(raw) as SessionRecord;
+    } catch {
+      return null;
+    }
   }
 
   private sessionKey(sessionId: string): string {

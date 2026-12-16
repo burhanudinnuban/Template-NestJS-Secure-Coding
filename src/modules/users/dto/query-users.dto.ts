@@ -1,16 +1,15 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
+import { IsBoolean, IsOptional, IsUUID } from 'class-validator';
 import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
-import { Role } from '../../../common/enums/role.enum.js';
 import { toBoolean } from '../../../common/validation/transformers.js';
 import { msg } from '../../../common/validation/validation-message.js';
 
 export class QueryUsersDto extends PaginationQueryDto {
-  @ApiPropertyOptional({ enum: Role })
+  @ApiPropertyOptional({ format: 'uuid', description: 'Only users that have this role' })
   @IsOptional()
-  @IsEnum(Role, msg('isEnum'))
-  role?: Role;
+  @IsUUID('all', msg('isUUID'))
+  roleId?: string;
 
   @ApiPropertyOptional({ type: Boolean })
   @IsOptional()

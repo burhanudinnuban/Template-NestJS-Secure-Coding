@@ -24,6 +24,7 @@ export function buildConfiguration(env: Env) {
       bodyLimit: env.APP_BODY_LIMIT,
       requestTimeoutMs: env.APP_REQUEST_TIMEOUT_MS,
       corsOrigins: env.CORS_ORIGINS,
+      frontendUrl: env.APP_FRONTEND_URL.replace(/\/+$/, ''),
       logLevel: env.LOG_LEVEL,
       defaultLanguage: env.DEFAULT_LANGUAGE,
     },

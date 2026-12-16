@@ -2,5 +2,9 @@
   "welcome": {
     "subject": "Akun Anda telah dibuat",
     "body": "Halo {name}, akun Anda telah dibuat oleh administrator. Silakan login dan segera ganti kata sandi Anda."
+  },
+  "passwordReset": {
+    "subject": "Reset kata sandi",
+    "body": "Halo {name}, kami menerima permintaan reset kata sandi untuk akun Anda. Buka tautan berikut dalam {minutes} menit untuk membuat kata sandi baru:\n{link}\n\nJika Anda tidak meminta reset, abaikan email ini — kata sandi Anda tidak berubah."
   }
 }

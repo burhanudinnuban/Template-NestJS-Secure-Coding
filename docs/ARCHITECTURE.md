@@ -2,7 +2,7 @@
 
 ## 1. Prinsip
 
-1. **Secure by default**: semua route wajib login, kecuali yang ditandai `@Public()` secara eksplisit.
+1. **Secure by default**: setiap route wajib menyatakan kebijakan aksesnya (`@RequirePermissions`, `@Authenticated`, `@Public`); route tanpa kebijakan ditolak.
 2. **Modular**: satu fitur = satu folder di `src/modules/`. Modul tidak saling memanggil "ke dalam"; komunikasi lewat service yang di-export atau **domain event**.
 3. **Lapisan tipis dan jelas**: Controller → Service → Repository. Tiap lapisan punya satu tanggung jawab.
 4. **Ketergantungan ke abstraksi**: kode bisnis bergantung pada *port* (`StorageService`, `NotificationChannel`), bukan SDK vendor. Ganti vendor cukup dengan menulis adapter baru.
@@ -15,7 +15,7 @@
 │ HTTP request                                                             │
 │  ↓ security headers · CSRF (Fetch Metadata) · CORS · body limit          │  bootstrap/setup-app.ts
 │  ↓ logger (request id)                                                   │  infrastructure/logger
-│  ↓ ThrottlerGuard → JwtAuthGuard → RolesGuard                            │  app.module.ts (urutan penting)
+│  ↓ ThrottlerGuard → JwtAuthGuard → PermissionsGuard                      │  app.module.ts (urutan penting)
 │  ↓ ValidationPipe (DTO whitelist)                                        │  core/core.module.ts
 │  ↓ Controller   — terima input, panggil service, map output ke DTO       │  modules/*/x.controller.ts
 │  ↓ Service      — aturan bisnis, otorisasi level objek, audit, event     │  modules/*/x.service.ts
@@ -27,7 +27,7 @@
 
 | Lapisan | Boleh | Tidak boleh |
 | --- | --- | --- |
-| Controller | validasi via DTO, `@Roles`, panggil service, map ke response DTO | query DB, logika bisnis, mengembalikan entity |
+| Controller | validasi via DTO, `@RequirePermissions`, panggil service, map ke response DTO | query DB, logika bisnis, mengembalikan entity |
 | Service | aturan bisnis, cek kepemilikan data (IDOR), audit log, emit event | tahu soal HTTP (`req`, `res`), menulis SQL |
 | Repository | query TypeORM/QueryBuilder dengan parameter | aturan bisnis, melempar error HTTP |
 | Infrastructure | koneksi ke sistem luar lewat port/adapter | dipanggil langsung dengan SDK vendor dari modul |
@@ -75,6 +75,30 @@ Login ──► access token (JWT 15 menit) + refresh token (JWT, rotasi) di coo
 - Cookie: `access_token` (Path `/`), `refresh_token` (Path `/api/v1/auth`, SameSite Strict), `has_session` (penanda untuk redirect di frontend, tidak memberi akses apa pun). Di HTTPS namanya diberi prefix `__Host-` / `__Secure-` yang dipaksakan browser, sehingga subdomain lain tidak bisa menanam/menimpa cookie sesi.
 - Frontend menyerialkan refresh antar-tab (Web Locks), sehingga dua tab tidak mengirim refresh token yang sama (yang akan dianggap pencurian token).
 - Klien non-browser bisa memakai header `Authorization: Bearer <access_token>`.
+- Lupa password: `POST /auth/forgot-password` selalu menjawab 202 (tidak membocorkan email terdaftar), maks. 3 email per alamat per jam. Token acak 256-bit, di Redis hanya disimpan hash SHA-256-nya, berlaku 30 menit dan sekali pakai. Reset berhasil → semua sesi dicabut. Token dikirim di *fragment* URL (`#token=`) agar tidak terkirim ke server/log/Referer.
+- Sesi aktif: `GET /auth/sessions`, `DELETE /auth/sessions/:id`, `POST /auth/logout-all`.
+
+## 5a. Otorisasi (RBAC) & menu dinamis
+
+```text
+  KODE (per modul)              DATABASE (diatur admin)          PER REQUEST
+  users.permissions.ts ──┐      roles ─┬─ permissions[]          JwtAuthGuard
+  files.permissions.ts ──┼─►    user_roles (N:N)                  └► AccessControlService
+  ... permission-catalog ┘      menus ── menu_roles (N:N)             .getUserAccess(userId)
+                                                                       (cache Redis, versi global)
+                                                                  PermissionsGuard
+                                                                   └► cocokkan dengan @RequirePermissions
+```
+
+- **Permission** didefinisikan di kode (karena kode yang memeriksanya) dan dikumpulkan di `permission-catalog.ts`. Admin tidak bisa membuat permission baru, hanya membagikannya ke role.
+- **Role** disimpan di database. Dua role sistem: `admin` (selalu punya **semua** permission, termasuk permission modul baru; permission-nya terkunci) dan `user` (role default user baru). Admin bebas membuat role kustom, misalnya `site-manager`.
+- User bisa punya beberapa role; hak aksesnya adalah gabungan permission semua role.
+- Role & permission **tidak** disimpan di JWT. Akses dihitung per request dan di-cache di Redis; setiap perubahan role/penugasan menaikkan versi cache global, sehingga perubahan berlaku pada request berikutnya tanpa login ulang.
+- **Pembatasan hak (anti privilege escalation)**: siapa pun hanya bisa memberi, mengubah, atau menghapus role/user yang hak aksesnya ⊆ hak aksesnya sendiri (`assertWithinOwnPrivileges`). Contoh: role "HR" yang boleh mengelola user tidak bisa membuat admin. User juga tidak bisa mengubah role/status dirinya sendiri.
+- Role sistem tidak bisa dihapus; role yang masih dipakai user tidak bisa dihapus (409).
+- **Menu** ada dua area: `public` (website sebelum login, `GET /menus/public`) dan `dashboard` (`GET /menus/navigation`). Menu dashboard tampil jika `(terlihat semua user ATAU user punya salah satu role menu) DAN (user punya permission wajib menu, jika diisi)`. Maksimal 2 level; grup tanpa anak yang terlihat disembunyikan.
+- Menu hanya mengatur **tampilan** navigasi. Keamanan sebenarnya tetap di `@RequirePermissions` backend — menyembunyikan menu bukan kontrol akses.
+- Path menu dibatasi ke path internal kebab-case atau URL `https://` tanpa kredensial (anti stored XSS/phishing), ikon dari daftar tetap.
 
 ## 6. Keputusan teknis (ADR singkat)
 

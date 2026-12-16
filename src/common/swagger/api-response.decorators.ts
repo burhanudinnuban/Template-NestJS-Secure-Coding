@@ -14,10 +14,11 @@ export class PaginationMetaDto {
  * @example
  *   @ApiDataResponse(UserResponseDto)
  *   @ApiDataResponse(UserResponseDto, { status: 201 })
+ *   @ApiDataResponse(RoleResponseDto, { isArray: true })
  */
 export const ApiDataResponse = <TModel extends Type<unknown>>(
   model: TModel,
-  options: { status?: number; description?: string } = {},
+  options: { status?: number; description?: string; isArray?: boolean } = {},
 ) =>
   applyDecorators(
     ApiExtraModels(model),
@@ -27,7 +28,9 @@ export const ApiDataResponse = <TModel extends Type<unknown>>(
       schema: {
         properties: {
           success: { type: 'boolean', example: true },
-          data: { $ref: getSchemaPath(model) },
+          data: options.isArray
+            ? { type: 'array', items: { $ref: getSchemaPath(model) } }
+            : { $ref: getSchemaPath(model) },
           requestId: { type: 'string', nullable: true },
         },
       },

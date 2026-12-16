@@ -4,18 +4,22 @@
  * To add a module, run `npm run generate:module -- <name>` — it creates the module and
  * registers it here automatically. Keep the `<generator:...>` marker comments.
  */
+import { AccessControlModule } from './access-control/access-control.module.js';
 import { AuditModule } from './audit/audit.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { FilesModule } from './files/files.module.js';
 import { HealthModule } from './health/health.module.js';
+import { MenusModule } from './menus/menus.module.js';
 import { UsersModule } from './users/users.module.js';
 // <generator:imports>
 
 export const FEATURE_MODULES = [
   AuditModule,
   HealthModule,
+  AccessControlModule,
   UsersModule,
   AuthModule,
+  MenusModule,
   FilesModule,
   // <generator:modules>
 ];

@@ -9,4 +9,9 @@ export interface NotificationMessage {
   body: string;
   /** Extra non-sensitive data for the receiving system. */
   data?: Record<string, unknown>;
+  /**
+   * True when the body contains a secret (e.g. a password reset link): the queued job is
+   * deleted right after delivery and the body is never written to the log.
+   */
+  sensitive?: boolean;
 }

@@ -13,5 +13,10 @@
   "maxLength": "{property} must be at most {constraints.0} characters.",
   "matches": "{property} has an invalid format.",
   "isStrongPassword": "{property} must be at least 12 characters and contain upper case, lower case, number and symbol.",
+  "isArray": "{property} must be a list.",
+  "arrayUnique": "{property} must not contain duplicates.",
+  "arrayMinSize": "{property} must contain at least {constraints.0} items.",
+  "arrayMaxSize": "{property} must contain at most {constraints.0} items.",
+  "isObject": "{property} must be an object.",
   "whitelistValidation": "Unknown property {property} is not allowed."
 }

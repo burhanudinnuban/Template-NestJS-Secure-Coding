@@ -13,7 +13,8 @@ Generator membuat modul CRUD lengkap yang sudah memenuhi standar:
 ```text
 src/modules/work-orders/
 ├── work-orders.module.ts
-├── work-orders.controller.ts     # GET list/detail (login), POST/PATCH/DELETE (admin)
+├── work-orders.permissions.ts    # work-orders.read / create / update / delete
+├── work-orders.controller.ts     # tiap endpoint memakai @RequirePermissions(...)
 ├── work-orders.service.ts        # aturan bisnis + audit log
 ├── work-orders.repository.ts     # query ber-parameter
 ├── work-orders.errors.ts
@@ -26,6 +27,8 @@ src/i18n/{id,en}/work-orders.json
 …dan **otomatis mendaftarkan**:
 - modul ke `src/modules/index.ts`
 - aksi audit `WORK_ORDER_CREATED/UPDATED/DELETED` ke `audit-action.enum.ts`
+- permission modul ke katalog `src/modules/access-control/permission-catalog.ts`
+- label permission (id & en) ke `src/i18n/{id,en}/permissions.json`
 
 Langkah setelahnya:
 
@@ -33,13 +36,20 @@ Langkah setelahnya:
 2. `npm run migration:generate -- CreateWorkOrdersTable`, lalu **review SQL**-nya.
 3. `npm run migration:run`
 4. Lengkapi terjemahan di `src/i18n/id|en/work-orders.json`.
-5. Sesuaikan `@Roles` di controller dan tambahkan cek kepemilikan data jika perlu.
+5. Sesuaikan permission di controller dan tambahkan cek kepemilikan data jika perlu.
 6. Tambah unit test untuk aturan bisnis baru → `npm test`.
 7. Cek di Swagger: http://localhost:4000/api/docs
+8. Login sebagai admin di frontend:
+   - **Role** → centang permission `work-orders.*` untuk role yang membutuhkan (atau buat role baru).
+   - **Menu** → tambah menu dashboard dengan path `/work-orders` dan *permission wajib* `work-orders.read`.
+
+   Tidak perlu deploy ulang untuk dua langkah ini — perubahan berlaku pada request berikutnya.
 
 ## Cara manual
 
 1. Buat folder `src/modules/<nama-plural>/` dengan struktur seperti di atas (contek modul `users`).
+   Buat `<nama>.permissions.ts` lalu daftarkan di `permission-catalog.ts` dan `permissions.json` (id & en);
+   unit test `permission-catalog.spec.ts` gagal jika label terjemahannya lupa ditambahkan.
 2. Entity: turunkan dari `AppBaseEntity` atau `SoftDeletableEntity`; nama kolom `snake_case` via `name:`.
 3. DTO input: setiap properti punya decorator validasi + `msg('...')`. DTO output: `static fromEntity()`.
 4. Error: buat `<nama>.errors.ts` berisi `AppException` dengan `code` unik dan `messageKey` i18n.
@@ -58,11 +68,36 @@ Langkah setelahnya:
 - Ingin bereaksi terhadap kejadian di modul lain → `@OnEvent('nama.event')` (lihat `modules/users/events`).
 - Pekerjaan lambat → queue BullMQ (lihat `integrations/notification`).
 
-## Endpoint publik
+## Hak akses endpoint (wajib)
 
-Default semua endpoint butuh login. Jika memang harus publik:
+Setiap endpoint **wajib** memilih satu kebijakan akses. Endpoint tanpa kebijakan otomatis
+ditolak (403) dan tercatat sebagai error di log — jadi lupa memasang decorator tidak pernah
+membuka akses.
+
+| Decorator | Siapa yang boleh |
+| --- | --- |
+| `@RequirePermissions(P.READ)` | user yang punya **semua** permission yang disebut |
+| `@RequireAnyPermission(A, B)` | user yang punya **salah satu** permission |
+| `@Authenticated()` | semua user yang login (contoh: profil sendiri, menu navigasi) |
+| `@Public()` | siapa saja, tanpa login — wajib diberi komentar alasan |
 
 ```ts
+@RequirePermissions(WorkOrderPermissions.UPDATE)
+@Patch(':id')
+update(...) {}
+
 @Public() // Alasan: dipanggil oleh sistem X tanpa sesi user; dilindungi signature HMAC
 @Post('callback')
+callback(...) {}
 ```
+
+Permission **tidak pernah** dicek dengan nama role (`if (role === 'admin')`), karena role bisa
+dibuat dan diubah admin kapan saja. Selalu cek permission.
+
+## Permission baru di modul yang sudah ada
+
+1. Tambah konstanta di `<modul>.permissions.ts` (format `<grup>.<aksi>`, kebab-case).
+2. Tambah label di `src/i18n/{id,en}/permissions.json`.
+3. Pakai di controller/service. Role `admin` otomatis memilikinya; role lain diatur dari halaman **Role**.
+
+Permission yang dihapus dari kode otomatis diabaikan walaupun masih tersimpan di role.

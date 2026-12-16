@@ -1,0 +1,45 @@
+{
+  "users": {
+    "label": "Users",
+    "actions": {
+      "read": "View users",
+      "create": "Create users",
+      "update": "Edit users (including roles & status)",
+      "delete": "Delete users"
+    }
+  },
+  "roles": {
+    "label": "Roles & permissions",
+    "actions": {
+      "read": "View roles and permissions",
+      "manage": "Create, edit and delete roles"
+    }
+  },
+  "menus": {
+    "label": "Menus",
+    "actions": {
+      "read": "View menu settings",
+      "manage": "Create, edit and delete menus"
+    }
+  },
+  "files": {
+    "label": "Files",
+    "actions": {
+      "read": "View and download own files",
+      "write": "Upload and delete own files",
+      "manage-all": "Manage the files of every user"
+    }
+  },
+  "audit": {
+    "label": "Audit log",
+    "actions": {
+      "read": "View the audit log"
+    }
+  },
+  "integrations": {
+    "label": "Integrations",
+    "actions": {
+      "read": "View third-party integration status"
+    }
+  }
+}

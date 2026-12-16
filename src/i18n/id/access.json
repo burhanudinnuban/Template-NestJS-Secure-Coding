@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "exceedsOwnPrivileges": "Anda tidak dapat memberikan atau mengelola hak akses yang melebihi hak akses Anda sendiri.",
+    "roleNotFound": "Peran tidak ditemukan.",
+    "roleCodeTaken": "Kode peran sudah digunakan.",
+    "systemRoleLocked": "Peran sistem tidak dapat dihapus, dan hak akses peran Administrator tidak dapat diubah.",
+    "roleInUse": "Peran masih dipakai oleh {count} pengguna. Pindahkan pengguna tersebut ke peran lain terlebih dahulu."
+  }
+}

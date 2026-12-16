@@ -8,8 +8,11 @@ melihat contoh nyatanya.
 
 | OWASP | Kontrol | Implementasi |
 | --- | --- | --- |
-| **A01 Broken Access Control** | Semua route wajib login (deny by default) | `JwtAuthGuard` global, `@Public()` eksplisit |
-| | Role-based access | `RolesGuard` + `@Roles(Role.ADMIN)` |
+| **A01 Broken Access Control** | Deny by default: route tanpa kebijakan akses ditolak 403 | `PermissionsGuard` global |
+| | RBAC berbasis permission (role diatur admin, permission didefinisikan di kode) | `@RequirePermissions(...)`, `AccessControlService` |
+| | Anti privilege escalation: hanya bisa memberi/mengelola hak ⊆ hak sendiri | `assertWithinOwnPrivileges()` di `RolesService`, `UsersService` |
+| | Perubahan role berlaku seketika (tidak tersimpan di JWT) | cache Redis ber-versi, `AccessControlService.invalidateAll()` |
+| | Link menu dari admin divalidasi (anti stored XSS/phishing) | `isSafeMenuPath()` (backend) + `isSafeMenuHref()` (frontend) |
 | | Otorisasi level objek (anti IDOR) | `FilesService.findAccessibleFile()`: milik orang lain dijawab 404 |
 | | Admin tidak bisa menurunkan/menonaktifkan diri sendiri | `UsersService.update()` |
 | | ID tidak bisa ditebak | UUID primary key (`AppBaseEntity`) |
@@ -22,6 +25,7 @@ melihat contoh nyatanya.
 | | Validasi input ketat + tolak properti tak dikenal | `I18nValidationPipe` (`whitelist`, `forbidNonWhitelisted`) |
 | | Larangan `eval`/`new Function`/child process | ESLint (`no-eval`, `security/*`) |
 | **A04 Insecure Design** | Rate limit per IP + lockout per akun (dihitung atomik sebelum cek password) | `@Throttle`, `LoginAttemptService` |
+| | Lupa password: respons selalu 202, token 256-bit di-hash, 30 menit, sekali pakai (GETDEL) | `PasswordResetService`, `AuthService.requestPasswordReset()` |
 | | Pesan login seragam + timing seragam (anti user enumeration) | `AuthService.login()` + `verifyDummy()` |
 | | Batas ukuran body, file, halaman, timeout request | `APP_BODY_LIMIT`, Multer limits, `MAX_PAGE_SIZE`, `TimeoutInterceptor` |
 | **A05 Security Misconfiguration** | Security header (CSP, nosniff, frame, referrer, HSTS) | `app.useSecurityHeaders()` |
@@ -92,7 +96,9 @@ melihat contoh nyatanya.
 ```markdown
 - [ ] Semua input lewat DTO tervalidasi; tidak ada properti yang diterima tanpa validasi
 - [ ] Tidak ada SQL hasil penggabungan string; query hanya di repository
-- [ ] Route baru terlindungi (tidak ada @Public() tanpa alasan) dan @Roles sesuai
+- [ ] Setiap route punya kebijakan akses (@RequirePermissions/@Authenticated); @Public() hanya dengan alasan tertulis
+- [ ] Tidak ada pengecekan nama role di kode (`role === 'admin'`); selalu cek permission
+- [ ] Permission baru terdaftar di katalog + label id/en
 - [ ] Data milik user dicek kepemilikannya (anti IDOR)
 - [ ] Response memakai Response DTO, tidak membocorkan field internal
 - [ ] Operasi sensitif tercatat di audit log

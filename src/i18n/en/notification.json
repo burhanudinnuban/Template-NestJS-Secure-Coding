@@ -2,5 +2,9 @@
   "welcome": {
     "subject": "Your account has been created",
     "body": "Hello {name}, an administrator has created your account. Please sign in and change your password right away."
+  },
+  "passwordReset": {
+    "subject": "Reset your password",
+    "body": "Hello {name}, we received a request to reset the password of your account. Open this link within {minutes} minutes to choose a new password:\n{link}\n\nIf you did not ask for this, ignore this e-mail — your password has not changed."
   }
 }

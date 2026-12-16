@@ -1,10 +1,9 @@
-import { Check, Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, JoinTable, ManyToMany } from 'typeorm';
 import { SoftDeletableEntity } from '../../../common/entities/base.entity.js';
-import { Role } from '../../../common/enums/role.enum.js';
+import { Role } from '../../access-control/entities/role.entity.js';
 
 @Entity({ name: 'users' })
 @Index('UQ_users_email', ['email'], { unique: true, where: '"deleted_at" IS NULL' })
-@Check('CHK_users_role', `"role" IN ('admin', 'user')`)
 export class User extends SoftDeletableEntity {
   /** Always stored lower-cased (see `normalizeEmail`). */
   @Column({ type: 'varchar', length: 254 })
@@ -17,8 +16,18 @@ export class User extends SoftDeletableEntity {
   @Column({ name: 'password_hash', type: 'varchar', length: 255, select: false })
   passwordHash: string;
 
-  @Column({ type: 'varchar', length: 20, default: Role.USER })
-  role: Role;
+  /**
+   * Roles of the user (RBAC). A user may have several roles; their permissions add up.
+   * Join table `user_roles`: removing a user removes its assignments (CASCADE); a role that
+   * is still assigned cannot be deleted (RESTRICT, declared on `Role.users`).
+   */
+  @ManyToMany(() => Role, (role) => role.users, { onDelete: 'CASCADE' })
+  @JoinTable({
+    name: 'user_roles',
+    joinColumn: { name: 'user_id', referencedColumnName: 'id' },
+    inverseJoinColumn: { name: 'role_id', referencedColumnName: 'id' },
+  })
+  roles: Role[];
 
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;

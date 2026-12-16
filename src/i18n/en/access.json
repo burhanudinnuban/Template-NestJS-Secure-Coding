@@ -1,0 +1,9 @@
+{
+  "errors": {
+    "exceedsOwnPrivileges": "You cannot grant or manage privileges beyond your own.",
+    "roleNotFound": "Role not found.",
+    "roleCodeTaken": "The role code is already in use.",
+    "systemRoleLocked": "System roles cannot be deleted, and the permissions of the Administrator role cannot be changed.",
+    "roleInUse": "The role is still assigned to {count} user(s). Move them to another role first."
+  }
+}

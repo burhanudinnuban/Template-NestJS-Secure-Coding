@@ -1,0 +1,45 @@
+{
+  "users": {
+    "label": "Pengguna",
+    "actions": {
+      "read": "Melihat daftar pengguna",
+      "create": "Menambah pengguna",
+      "update": "Mengubah pengguna (termasuk peran & status)",
+      "delete": "Menghapus pengguna"
+    }
+  },
+  "roles": {
+    "label": "Peran & hak akses",
+    "actions": {
+      "read": "Melihat peran dan hak akses",
+      "manage": "Menambah, mengubah, dan menghapus peran"
+    }
+  },
+  "menus": {
+    "label": "Menu",
+    "actions": {
+      "read": "Melihat pengaturan menu",
+      "manage": "Menambah, mengubah, dan menghapus menu"
+    }
+  },
+  "files": {
+    "label": "Berkas",
+    "actions": {
+      "read": "Melihat dan mengunduh berkas sendiri",
+      "write": "Mengunggah dan menghapus berkas sendiri",
+      "manage-all": "Mengelola berkas semua pengguna"
+    }
+  },
+  "audit": {
+    "label": "Audit log",
+    "actions": {
+      "read": "Melihat audit log"
+    }
+  },
+  "integrations": {
+    "label": "Integrasi",
+    "actions": {
+      "read": "Melihat status integrasi pihak ketiga"
+    }
+  }
+}

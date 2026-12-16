@@ -13,6 +13,7 @@ layanan backend baru agar keamanan, struktur, dan cara kerja tim seragam sejak h
 | Dokumentasi API | Swagger/OpenAPI — **hanya development** |
 | Logging | Pino (JSON terstruktur, redaksi data sensitif, `x-request-id`) |
 | Test | Vitest (unit) + Supertest (e2e) |
+| Otorisasi | RBAC berbasis permission: role & menu diatur admin dari aplikasi, role kustom didukung |
 
 ## Mulai cepat
 
@@ -23,7 +24,7 @@ cp .env.example .env          # lalu ganti semua nilai "change-me"
 docker compose up -d          # PostgreSQL, Redis, MinIO
 npm install
 npm run migration:run         # buat tabel
-npm run seed                  # buat akun admin pertama (SEED_ADMIN_*)
+npm run seed                  # buat akun admin pertama (SEED_ADMIN_*), ber-role `admin`
 npm run start:dev             # http://localhost:4000/api
 ```
 
@@ -55,7 +56,7 @@ npm run start:dev             # http://localhost:4000/api
 ```text
 src/
 ├── main.ts                  # entry point
-├── app.module.ts            # root module + global guards (rate limit -> auth -> role)
+├── app.module.ts            # root module + global guards (rate limit -> auth -> permission)
 ├── bootstrap/               # hardening HTTP (header keamanan, CSRF, CORS) & Swagger
 ├── config/                  # validasi env (zod) + konfigurasi bertipe
 ├── core/                    # pipe, filter, interceptor global, i18n, logger, throttler
@@ -66,7 +67,10 @@ src/
 │   ├── notification/        # contoh integrasi outbound (queue + webhook bertanda tangan)
 │   └── index.ts             # registry integrasi (diisi otomatis oleh generator)
 ├── modules/                 # FITUR BISNIS — satu folder per modul
-│   ├── auth/  users/  files/  audit/  health/
+│   ├── auth/                # login, refresh, sesi, profil, lupa/reset password
+│   ├── access-control/      # RBAC: katalog permission, role, guard, cache hak akses
+│   ├── menus/               # menu publik & dashboard yang diatur admin
+│   ├── users/  files/  audit/  health/
 │   └── index.ts             # registry modul (diisi otomatis oleh generator)
 ├── i18n/{id,en}/*.json      # terjemahan
 ├── scripts/                 # generator modul/integrasi & helper migration (tidak ikut di-build)
@@ -90,6 +94,24 @@ Semua endpoint mengembalikan format yang sama, sehingga frontend cukup punya sat
 ```
 
 Bahasa dipilih dari `?lang=en`, header `x-lang`, lalu `Accept-Language` (default `DEFAULT_LANGUAGE`).
+
+## Endpoint utama
+
+| Endpoint | Akses | Fungsi |
+| --- | --- | --- |
+| `POST /auth/login` · `/auth/refresh` · `/auth/logout` | publik / sesi | login (cookie HttpOnly), rotasi token, logout |
+| `GET /auth/me` · `PATCH /auth/me` | login | profil + daftar permission user; ubah nama/bahasa |
+| `POST /auth/change-password` | login | ganti password (semua sesi lain dicabut) |
+| `GET /auth/sessions` · `DELETE /auth/sessions/:id` · `POST /auth/logout-all` | login | kelola sesi aktif |
+| `POST /auth/forgot-password` · `POST /auth/reset-password` | publik | lupa password (selalu 202) & reset dengan token |
+| `GET /menus/public` | publik | menu website publik |
+| `GET /menus/navigation` | login | menu dashboard yang sudah difilter sesuai role & permission user |
+| `GET/POST/PATCH/DELETE /menus` | `menus.read` / `menus.manage` | kelola menu |
+| `GET/POST/PATCH/DELETE /roles` · `GET /permissions` | `roles.read` / `roles.manage` | kelola role & permission-nya |
+| `GET /roles/options` · `GET /roles/assignable` | `roles.read`/`menus.manage` · `users.create`/`users.update` | pilihan role untuk form menu / form user |
+| `GET/POST/PATCH/DELETE /users` | `users.*` | kelola user & role-nya |
+
+Semua path diawali `/api/v1`. Detail request/response ada di Swagger.
 
 ## Dokumentasi
 

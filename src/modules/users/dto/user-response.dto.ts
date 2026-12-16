@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { Role } from '../../../common/enums/role.enum.js';
+import { RoleSummaryDto } from '../../access-control/dto/role-response.dto.js';
 import type { User } from '../entities/user.entity.js';
 
 /**
@@ -10,19 +10,22 @@ export class UserResponseDto {
   @ApiProperty({ format: 'uuid' }) id: string;
   @ApiProperty() email: string;
   @ApiProperty() fullName: string;
-  @ApiProperty({ enum: Role }) role: Role;
+  @ApiProperty({ type: [RoleSummaryDto] }) roles: RoleSummaryDto[];
   @ApiProperty() isActive: boolean;
   @ApiProperty({ example: 'id' }) preferredLanguage: string;
   @ApiProperty({ type: String, format: 'date-time', nullable: true }) lastLoginAt: Date | null;
   @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;
   @ApiProperty({ type: String, format: 'date-time' }) updatedAt: Date;
 
+  /** `user.roles` must be loaded (repository methods of this module always load them). */
   static fromEntity(user: User): UserResponseDto {
     return {
       id: user.id,
       email: user.email,
       fullName: user.fullName,
-      role: user.role,
+      roles: [...(user.roles ?? [])]
+        .sort((a, b) => a.name.localeCompare(b.name))
+        .map((role) => RoleSummaryDto.fromEntity(role)),
       isActive: user.isActive,
       preferredLanguage: user.preferredLanguage,
       lastLoginAt: user.lastLoginAt,

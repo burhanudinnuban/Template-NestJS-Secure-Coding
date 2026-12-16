@@ -41,4 +41,16 @@ export const AuthErrors = {
       status: HttpStatus.BAD_REQUEST,
       messageKey: 'auth.errors.passwordUnchanged',
     }),
+  resetTokenInvalid: () =>
+    new AppException({
+      code: 'AUTH_RESET_TOKEN_INVALID',
+      status: HttpStatus.BAD_REQUEST,
+      messageKey: 'auth.errors.resetTokenInvalid',
+    }),
+  sessionNotFound: () =>
+    new AppException({
+      code: 'AUTH_SESSION_NOT_FOUND',
+      status: HttpStatus.NOT_FOUND,
+      messageKey: 'auth.errors.sessionNotFound',
+    }),
 };

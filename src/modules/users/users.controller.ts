@@ -12,9 +12,8 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, ReqMeta, Roles } from '../../common/decorators/index.js';
+import { CurrentUser, ReqMeta } from '../../common/decorators/index.js';
 import type { PaginatedResult } from '../../common/dto/paginated-result.js';
-import { Role } from '../../common/enums/role.enum.js';
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
 import {
@@ -25,6 +24,8 @@ import { CreateUserDto } from './dto/create-user.dto.js';
 import { QueryUsersDto } from './dto/query-users.dto.js';
 import { UpdateUserDto } from './dto/update-user.dto.js';
 import { UserResponseDto } from './dto/user-response.dto.js';
+import { RequirePermissions } from '../access-control/decorators/access-policy.decorator.js';
+import { UserPermissions } from './users.permissions.js';
 import { UsersService } from './users.service.js';
 
 /**
@@ -34,12 +35,12 @@ import { UsersService } from './users.service.js';
 @ApiTags('Users')
 @ApiCookieAuth()
 @ApiBearerAuth()
-@Roles(Role.ADMIN)
 @Controller({ path: 'users', version: '1' })
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
   @Get()
+  @RequirePermissions(UserPermissions.READ)
   @ApiPaginatedResponse(UserResponseDto)
   async list(@Query() query: QueryUsersDto): Promise<PaginatedResult<UserResponseDto>> {
     const result = await this.usersService.list(query);
@@ -47,12 +48,14 @@ export class UsersController {
   }
 
   @Get(':id')
+  @RequirePermissions(UserPermissions.READ)
   @ApiDataResponse(UserResponseDto)
   async getById(@Param('id', ParseUUIDPipe) id: string): Promise<UserResponseDto> {
     return UserResponseDto.fromEntity(await this.usersService.getById(id));
   }
 
   @Post()
+  @RequirePermissions(UserPermissions.CREATE)
   @ApiDataResponse(UserResponseDto, { status: HttpStatus.CREATED })
   async create(
     @Body() dto: CreateUserDto,
@@ -63,6 +66,7 @@ export class UsersController {
   }
 
   @Patch(':id')
+  @RequirePermissions(UserPermissions.UPDATE)
   @ApiDataResponse(UserResponseDto)
   async update(
     @Param('id', ParseUUIDPipe) id: string,
@@ -74,6 +78,7 @@ export class UsersController {
   }
 
   @Delete(':id')
+  @RequirePermissions(UserPermissions.DELETE)
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiNoContentResponse()
   async remove(

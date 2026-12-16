@@ -20,6 +20,11 @@ export type ValidationMessageKey =
   | 'maxLength'
   | 'matches'
   | 'isStrongPassword'
+  | 'isArray'
+  | 'arrayUnique'
+  | 'arrayMinSize'
+  | 'arrayMaxSize'
+  | 'isObject'
   | 'whitelistValidation';
 
 /**

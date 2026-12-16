@@ -1,8 +1,13 @@
-import type { Role } from '../enums/role.enum.js';
-
 /** The identity attached to `request.user` by `JwtAuthGuard`. */
 export interface AuthenticatedUser {
   id: string;
-  role: Role;
   sessionId: string;
+  /** Codes of the user's roles, e.g. `['admin']`. */
+  roles: readonly string[];
+  /**
+   * Effective permissions (union of all roles), loaded on every request, so changes made
+   * by an administrator apply immediately. Check them with `@RequirePermissions()` or,
+   * for object-level rules inside a service, `user.permissions.includes(...)`.
+   */
+  permissions: readonly string[];
 }
