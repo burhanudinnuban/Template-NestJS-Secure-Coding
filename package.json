@@ -79,7 +79,7 @@
     "@nestjs/testing": "^12.6.2",
     "@types/express": "^5.0.0",
     "@types/multer": "^2.0.0",
-    "@types/node": "^22.15.0",
+    "@types/node": "^26.6.12",
     "@types/supertest": "^7.0.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.0.0",
