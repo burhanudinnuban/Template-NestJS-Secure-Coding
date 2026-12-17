@@ -1,7 +1,10 @@
 import type { ConfigType } from '@nestjs/config';
 import { z } from 'zod';
-import { envFields } from '../../config/env.schema.js';
-import { defineIntegrationConfig, withEnvDefaults } from '../shared/integration-config.js';
+import { envFields } from '#config/env.schema.js';
+import {
+  defineIntegrationConfig,
+  withEnvDefaults,
+} from '#integrations/shared/integration-config.js';
 
 /**
  * Environment variables of the notification integration (validated at startup).

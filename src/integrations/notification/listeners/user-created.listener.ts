@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
 import { I18nService } from 'nestjs-i18n';
-import { UserCreatedEvent, UserEvents } from '../../../modules/users/events/user.events.js';
+import { UserCreatedEvent, UserEvents } from '#modules/users/events/user.events.js';
 import { NotificationService } from '../notification.service.js';
 
 /**

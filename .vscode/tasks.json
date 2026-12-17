@@ -1,0 +1,76 @@
+{
+  // Create files without typing commands: Ctrl+Shift+P -> "Tasks: Run Task" -> pick a task.
+  // Tasks run `node` directly with the typed name as ONE argument (no shell, nothing to inject);
+  // the generators validate the name themselves.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend: buat modul CRUD baru",
+      "detail": "Controller, service, repository, entity, DTO, permission, i18n, test (npm run generate:module)",
+      "type": "process",
+      "command": "node",
+      "args": ["src/scripts/generate-module.mjs", "${input:moduleName}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Backend: buat integrasi pihak ketiga",
+      "detail": "Gateway + adapter HTTP/mock + config + test, opsional webhook (npm run generate:integration)",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "src/scripts/generate-integration.mjs",
+        "${input:integrationName}",
+        "${input:webhook}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Backend: buat migration dari perubahan entity",
+      "detail": "npm run migration:generate — review SQL-nya sebelum migration:run",
+      "type": "process",
+      "command": "node",
+      "args": ["src/scripts/migration.mjs", "generate", "${input:migrationName}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Backend: cek semua (format, lint, typecheck, test)",
+      "type": "npm",
+      "script": "check",
+      "problemMatcher": ["$tsc"],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "moduleName",
+      "type": "promptString",
+      "description": "Nama modul: bentuk TUNGGAL, kebab-case (contoh: work-order -> /api/v1/work-orders)"
+    },
+    {
+      "id": "integrationName",
+      "type": "promptString",
+      "description": "Nama integrasi, kebab-case (contoh: sap-erp)"
+    },
+    {
+      "id": "webhook",
+      "type": "pickString",
+      "description": "Perlu endpoint webhook masuk (vendor memanggil kita)?",
+      "options": [
+        { "label": "Tidak, hanya memanggil API vendor", "value": "" },
+        { "label": "Ya, tambah webhook bertanda tangan", "value": "--webhook" }
+      ],
+      "default": ""
+    },
+    {
+      "id": "migrationName",
+      "type": "promptString",
+      "description": "Nama migration, PascalCase (contoh: CreateWorkOrdersTable)"
+    }
+  ]
+}

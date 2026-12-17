@@ -12,16 +12,16 @@
  *   3. add labels to `src/i18n/<lang>/permissions.json`
  * Keep the `<generator:...>` markers.
  */
-import { IntegrationPermissions } from '../../integrations/shared/integrations.permissions.js';
-import { AuditPermissions } from '../audit/audit.permissions.js';
-import { FilePermissions } from '../files/files.permissions.js';
-import { IpWhitelistPermissions } from '../ip-whitelist/ip-whitelist.permissions.js';
-import { MenuPermissions } from '../menus/menus.permissions.js';
+import { IntegrationPermissions } from '#integrations/shared/integrations.permissions.js';
+import { AuditPermissions } from '#modules/audit/audit.permissions.js';
+import { FilePermissions } from '#modules/files/files.permissions.js';
+import { IpWhitelistPermissions } from '#modules/ip-whitelist/ip-whitelist.permissions.js';
+import { MenuPermissions } from '#modules/menus/menus.permissions.js';
 import {
   AnalyticsPermissions,
   SecurityAlertPermissions,
-} from '../monitoring/monitoring.permissions.js';
-import { UserPermissions } from '../users/users.permissions.js';
+} from '#modules/monitoring/monitoring.permissions.js';
+import { UserPermissions } from '#modules/users/users.permissions.js';
 import { RolePermissions } from './roles.permissions.js';
 // <generator:permission-imports>
 

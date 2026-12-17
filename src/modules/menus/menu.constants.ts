@@ -1,4 +1,4 @@
-import type { SUPPORTED_LANGUAGES } from '../../infrastructure/i18n/app-i18n.module.js';
+import type { SUPPORTED_LANGUAGES } from '#infrastructure/i18n/app-i18n.module.js';
 
 /** Where a menu is shown: the public website header or the sidebar after login. */
 export const MENU_AREAS = ['public', 'dashboard'] as const;

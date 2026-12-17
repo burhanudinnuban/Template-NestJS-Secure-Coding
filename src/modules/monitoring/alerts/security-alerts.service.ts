@@ -2,11 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { PaginatedResult } from '../../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../../common/interfaces/request-meta.interface.js';
-import { AuditAction } from '../../audit/audit-action.enum.js';
-import { AuditService } from '../../audit/audit.service.js';
+import { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditService } from '#modules/audit/audit.service.js';
 import type { QuerySecurityAlertsDto } from '../dto/security-alert.dto.js';
 import {
   ALERT_SEVERITIES,

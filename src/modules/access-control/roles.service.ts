@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { isDatabaseError, PgErrorCode } from '../../common/database/query.utils.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import { AuditService } from '../audit/audit.service.js';
+import { isDatabaseError, PgErrorCode } from '#common/database/query.utils.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditService } from '#modules/audit/audit.service.js';
 import { RoleErrors } from './access-control.errors.js';
 import { AccessControlEvents } from './access-control.events.js';
 import { AccessControlService } from './access-control.service.js';

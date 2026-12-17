@@ -12,12 +12,12 @@ import { ThrottlerException } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { I18nContext, I18nService } from 'nestjs-i18n';
 import { QueryFailedError } from 'typeorm';
-import type { AppConfig } from '../../config/configuration.js';
-import { HttpClientError } from '../../infrastructure/http-client/http-client.types.js';
-import { AppException } from '../exceptions/app.exception.js';
-import { describeHttpStatus, INTERNAL_ERROR } from '../exceptions/common.errors.js';
-import { getRequestId, getSafePath } from '../http/request.utils.js';
-import type { ApiErrorResponse } from '../interfaces/api-response.interface.js';
+import type { AppConfig } from '#config/configuration.js';
+import { HttpClientError } from '#infrastructure/http-client/http-client.types.js';
+import { AppException } from '#common/exceptions/app.exception.js';
+import { describeHttpStatus, INTERNAL_ERROR } from '#common/exceptions/common.errors.js';
+import { getRequestId, getSafePath } from '#common/http/request.utils.js';
+import type { ApiErrorResponse } from '#common/interfaces/api-response.interface.js';
 
 interface ResolvedError {
   status: number;

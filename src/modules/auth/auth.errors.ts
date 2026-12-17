@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { AppException } from '../../common/exceptions/app.exception.js';
+import { AppException } from '#common/exceptions/app.exception.js';
 
 export const AuthErrors = {
   /** Same error for "unknown e-mail" and "wrong password" (prevents user enumeration). */

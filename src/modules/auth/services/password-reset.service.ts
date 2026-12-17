@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import { generateSecureToken, sha256 } from '../../../common/security/crypto.util.js';
-import { InjectRedis } from '../../../infrastructure/redis/redis.constants.js';
+import { generateSecureToken, sha256 } from '#common/security/crypto.util.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 
 export const PASSWORD_RESET_TTL_SECONDS = 30 * 60;
 /** Reset e-mails per address per hour (protects mailboxes from being flooded). */

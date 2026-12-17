@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { isIpNetwork } from '../common/security/ip-address.util.js';
+import { isIpNetwork } from '#common/security/ip-address.util.js';
 
 /**
  * Environment variable schema of the CORE application.

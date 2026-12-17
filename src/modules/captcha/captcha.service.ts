@@ -1,8 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
-import type { AppConfig } from '../../config/configuration.js';
-import { InjectRedis } from '../../infrastructure/redis/redis.constants.js';
+import type { AppConfig } from '#config/configuration.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 import {
   type CaptchaChallenge,
   checkSolution,

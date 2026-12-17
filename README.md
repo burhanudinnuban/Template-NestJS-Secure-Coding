@@ -81,6 +81,21 @@ sama dengan `--max-warnings=0`, jadi kode yang lolos di editor juga lolos di CI.
 > Editor lain (WebStorm, Neovim): aktifkan ESLint (flat config `eslint.config.mjs`) dan Prettier
 > *on save*. `.editorconfig` berlaku untuk semua editor.
 
+## Coding manual lebih cepat
+
+- **Tanpa mengetik perintah**: `Ctrl+Shift+P` → *Tasks: Run Task* → *Backend: buat modul CRUD baru*,
+  *buat integrasi pihak ketiga*, *buat migration*, atau *cek semua*.
+- **Snippet `be-`**: buat file dengan nama sesuai pola (mis. `dto/create-work-order.dto.ts`), lalu
+  ketik `be-dto` + `Tab`. Nama class dan import diambil dari nama file. Di dalam class tersedia
+  `be-get`/`be-post`, `be-prop-*`, `be-col-*`, `be-error`.
+- **Import tanpa `../../`**: `#common/...`, `#config/...`, `#infrastructure/...`, `#modules/<nama>/...`,
+  `#integrations/...`. Auto-import VS Code memilihnya otomatis, dan memindahkan file memperbarui
+  import-nya.
+- Explorer lebih ringkas: file test dan file konfigurasi terlipat di bawah file utamanya.
+
+Panduan lengkap (peta folder, pola nama file, semua snippet, shortcut):
+[docs/MANUAL-CODING.md](docs/MANUAL-CODING.md).
+
 ## Struktur folder
 
 ```text
@@ -338,6 +353,7 @@ Semua path diawali `/api/v1`. Detail request/response ada di Swagger.
 - [API-VERSIONING.md](docs/API-VERSIONING.md): versioning API, perubahan kolom tanpa downtime, urutan deploy
 - [IP-WHITELIST.md](docs/IP-WHITELIST.md): allow-list IP API (master `.env` + database)
 - [ADDING-A-MODULE.md](docs/ADDING-A-MODULE.md): cara menambah modul/fitur
+- [MANUAL-CODING.md](docs/MANUAL-CODING.md): **coding manual cepat** — peta folder, pola nama file, snippet `be-`, alias import `#…`, shortcut VS Code
 - [THIRD-PARTY-INTEGRATION.md](docs/THIRD-PARTY-INTEGRATION.md): cara menambah integrasi pihak ketiga
 
 ## Deploy

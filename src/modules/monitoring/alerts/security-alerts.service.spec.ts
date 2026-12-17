@@ -1,8 +1,8 @@
 import type { EventEmitter2 } from '@nestjs/event-emitter';
 import type { Repository } from 'typeorm';
-import type { AuthenticatedUser } from '../../../common/interfaces/authenticated-user.interface.js';
-import { AuditAction } from '../../audit/audit-action.enum.js';
-import type { AuditService } from '../../audit/audit.service.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import type { AuditService } from '#modules/audit/audit.service.js';
 import { SecurityAlert } from '../entities/security-alert.entity.js';
 import { DETECTION_RULES } from './detection-rules.js';
 import {

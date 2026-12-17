@@ -8,8 +8,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { type Observable, throwError, timeout } from 'rxjs';
-import type { AppConfig } from '../../config/configuration.js';
-import { REQUEST_TIMEOUT_KEY } from '../decorators/request-timeout.decorator.js';
+import type { AppConfig } from '#config/configuration.js';
+import { REQUEST_TIMEOUT_KEY } from '#common/decorators/request-timeout.decorator.js';
 
 /**
  * Aborts requests that take longer than APP_REQUEST_TIMEOUT_MS (or `@RequestTimeout(ms)`).

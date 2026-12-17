@@ -1,6 +1,6 @@
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import type { AuditService } from '../audit/audit.service.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { AuditService } from '#modules/audit/audit.service.js';
 import type { IpWhitelistEntry } from './entities/ip-whitelist-entry.entity.js';
 import type { IpAccessService, IpRuleInput } from './ip-access.service.js';
 import type { IpWhitelistRepository } from './ip-whitelist.repository.js';

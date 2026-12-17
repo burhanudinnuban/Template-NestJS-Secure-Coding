@@ -1,8 +1,8 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { ApiDataResponse } from '../../../common/swagger/api-response.decorators.js';
-import { RequirePermissions } from '../../access-control/decorators/access-policy.decorator.js';
+import { ApiDataResponse } from '#common/swagger/api-response.decorators.js';
+import { RequirePermissions } from '#modules/access-control/decorators/access-policy.decorator.js';
 import { ApiTrafficReportDto, QueryApiTrafficDto } from '../dto/api-traffic.dto.js';
 import { MonitoringErrors } from '../monitoring.errors.js';
 import { AnalyticsPermissions } from '../monitoring.permissions.js';

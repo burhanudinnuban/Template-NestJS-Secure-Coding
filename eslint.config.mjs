@@ -9,6 +9,14 @@ import security from 'eslint-plugin-security';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+// Imports that climb two or more folders are hard to read and break when files move.
+// Same module: relative ('./dto/x.js', '../x.js'). Anything else: the #alias (package.json "imports").
+const NO_DEEP_RELATIVE = {
+  regex: String.raw`^(\.\./){2,}`,
+  message:
+    "Use an alias instead of '../../': #common/..., #config/..., #infrastructure/..., #modules/<name>/..., #integrations/... (see docs/MANUAL-CODING.md).",
+};
+
 export default defineConfig(
   { ignores: ['dist/**', 'coverage/**', 'node_modules/**', 'src/scripts/**', '*.config.ts'] },
   eslint.configs.recommended,
@@ -70,6 +78,7 @@ export default defineConfig(
       ],
 
       // --- Readability ---
+      'no-restricted-imports': ['error', { patterns: [NO_DEEP_RELATIVE] }],
       eqeqeq: ['error', 'always'],
       curly: ['error', 'all'],
       'prefer-const': 'error',
@@ -86,6 +95,7 @@ export default defineConfig(
           paths: [
             { name: 'vitest', message: 'Use the Vitest globals (describe, it, expect, vi).' },
           ],
+          patterns: [NO_DEEP_RELATIVE],
         },
       ],
       '@typescript-eslint/no-non-null-assertion': 'off',

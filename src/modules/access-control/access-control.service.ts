@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import { sha256 } from '../../common/security/crypto.util.js';
-import { InjectRedis } from '../../infrastructure/redis/redis.constants.js';
+import { sha256 } from '#common/security/crypto.util.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 import { buildUserAccess, enforceMfaEnrollment, type UserAccess } from './effective-access.js';
 import {
   ALL_PERMISSIONS,

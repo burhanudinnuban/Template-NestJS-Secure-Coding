@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { AppException } from '../../common/exceptions/app.exception.js';
+import { AppException } from '#common/exceptions/app.exception.js';
 
 export const CaptchaErrors = {
   /** The X-Captcha header is missing: fetch `GET /captcha`, solve it and retry. */

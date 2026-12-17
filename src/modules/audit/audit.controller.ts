@@ -1,17 +1,14 @@
 import { Controller, Get, Header, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOkResponse, ApiProduces, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { CurrentUser, ReqMeta } from '../../common/decorators/index.js';
-import { SkipResponseTransform } from '../../common/decorators/skip-response-transform.decorator.js';
-import type { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { toCsv } from '../../common/security/csv.util.js';
-import {
-  ApiDataResponse,
-  ApiPaginatedResponse,
-} from '../../common/swagger/api-response.decorators.js';
-import { RequirePermissions } from '../access-control/decorators/access-policy.decorator.js';
+import { CurrentUser, ReqMeta } from '#common/decorators/index.js';
+import { SkipResponseTransform } from '#common/decorators/skip-response-transform.decorator.js';
+import type { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { toCsv } from '#common/security/csv.util.js';
+import { ApiDataResponse, ApiPaginatedResponse } from '#common/swagger/api-response.decorators.js';
+import { RequirePermissions } from '#modules/access-control/decorators/access-policy.decorator.js';
 import { AuditAction } from './audit-action.enum.js';
 import { AuditPermissions } from './audit.permissions.js';
 import { AuditService } from './audit.service.js';

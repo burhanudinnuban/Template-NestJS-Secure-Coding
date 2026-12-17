@@ -9,8 +9,8 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
-import { msg } from '../../../common/validation/validation-message.js';
+import { PaginationQueryDto } from '#common/dto/pagination-query.dto.js';
+import { msg } from '#common/validation/validation-message.js';
 import { AuditAction } from '../audit-action.enum.js';
 
 const ISO_DATE_TIME = { strict: true, strictSeparator: true } as const;

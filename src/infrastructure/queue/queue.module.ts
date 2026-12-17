@@ -1,7 +1,7 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 
 /**
  * Background jobs (BullMQ on Redis). Use queues for anything slow or unreliable —

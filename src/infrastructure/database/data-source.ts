@@ -6,8 +6,8 @@ import 'reflect-metadata';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { DataSource } from 'typeorm';
-import { buildDatabaseConfig } from '../../config/configuration.js';
-import { databaseEnvSchema, parseEnv } from '../../config/env.schema.js';
+import { buildDatabaseConfig } from '#config/configuration.js';
+import { databaseEnvSchema, parseEnv } from '#config/env.schema.js';
 import { buildTypeOrmOptions } from './typeorm.options.js';
 
 if (existsSync('.env')) {

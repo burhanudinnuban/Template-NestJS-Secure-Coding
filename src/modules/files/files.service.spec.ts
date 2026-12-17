@@ -1,11 +1,11 @@
 import type { ConfigService } from '@nestjs/config';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import type { AppConfig } from '../../config/configuration.js';
-import type { MalwareScannerService } from '../../infrastructure/malware-scan/malware-scanner.service.js';
-import type { StorageService } from '../../infrastructure/storage/storage.service.js';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import type { AuditService } from '../audit/audit.service.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { AppConfig } from '#config/configuration.js';
+import type { MalwareScannerService } from '#infrastructure/malware-scan/malware-scanner.service.js';
+import type { StorageService } from '#infrastructure/storage/storage.service.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import type { AuditService } from '#modules/audit/audit.service.js';
 import type { StoredFile } from './entities/stored-file.entity.js';
 import type { FilesRepository } from './files.repository.js';
 import { FilesService } from './files.service.js';

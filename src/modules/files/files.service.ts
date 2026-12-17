@@ -2,22 +2,22 @@ import { randomUUID } from 'node:crypto';
 import type { Readable } from 'node:stream';
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
-import { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { sha256 } from '../../common/security/crypto.util.js';
-import { sanitizeFileName } from '../../common/security/file-name.util.js';
-import { isSignatureMatchingMimeType } from '../../common/security/file-signature.util.js';
-import type { AppConfig } from '../../config/configuration.js';
-import type { ScanVerdict } from '../../infrastructure/malware-scan/clamav.client.js';
-import { MalwareScannerService } from '../../infrastructure/malware-scan/malware-scanner.service.js';
+import type { PaginationQueryDto } from '#common/dto/pagination-query.dto.js';
+import { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { sha256 } from '#common/security/crypto.util.js';
+import { sanitizeFileName } from '#common/security/file-name.util.js';
+import { isSignatureMatchingMimeType } from '#common/security/file-signature.util.js';
+import type { AppConfig } from '#config/configuration.js';
+import type { ScanVerdict } from '#infrastructure/malware-scan/clamav.client.js';
+import { MalwareScannerService } from '#infrastructure/malware-scan/malware-scanner.service.js';
 import {
   StorageObjectNotFoundError,
   StorageService,
-} from '../../infrastructure/storage/storage.service.js';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import { AuditService } from '../audit/audit.service.js';
+} from '#infrastructure/storage/storage.service.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditService } from '#modules/audit/audit.service.js';
 import type { StoredFile } from './entities/stored-file.entity.js';
 import { FilePermissions } from './files.permissions.js';
 import { FileErrors } from './files.errors.js';

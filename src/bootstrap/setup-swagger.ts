@@ -1,8 +1,8 @@
 import { type INestApplication, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import type { AppConfig } from '../config/configuration.js';
-import { authCookieNames } from '../modules/auth/auth.constants.js';
+import type { AppConfig } from '#config/configuration.js';
+import { authCookieNames } from '#modules/auth/auth.constants.js';
 
 /**
  * Swagger / OpenAPI documentation — DEVELOPMENT ONLY.

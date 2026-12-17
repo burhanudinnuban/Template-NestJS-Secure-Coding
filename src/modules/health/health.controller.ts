@@ -8,9 +8,9 @@ import {
 } from '@nestjs/terminus';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Redis } from 'ioredis';
-import { Public, SkipIpWhitelist, SkipResponseTransform } from '../../common/decorators/index.js';
-import { InjectRedis } from '../../infrastructure/redis/redis.constants.js';
-import { StorageService } from '../../infrastructure/storage/storage.service.js';
+import { Public, SkipIpWhitelist, SkipResponseTransform } from '#common/decorators/index.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
+import { StorageService } from '#infrastructure/storage/storage.service.js';
 
 /**
  * Health endpoints for Docker / Kubernetes probes:

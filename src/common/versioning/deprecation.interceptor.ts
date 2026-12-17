@@ -8,7 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request, Response } from 'express';
 import type { Observable } from 'rxjs';
-import { getRequestId } from '../http/request.utils.js';
+import { getRequestId } from '#common/http/request.utils.js';
 import { DEPRECATION_KEY, type ResolvedDeprecation } from './deprecated.decorator.js';
 
 /** Log each deprecated route at most once per window (no log flooding). */

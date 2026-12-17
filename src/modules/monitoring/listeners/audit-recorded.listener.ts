@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { AuditEvents, AuditRecordedEvent } from '../../audit/audit.events.js';
+import { AuditEvents, AuditRecordedEvent } from '#modules/audit/audit.events.js';
 import { SecurityDetectorService } from '../alerts/security-detector.service.js';
 
 /** Every audit record goes through the warning detector (failed logins, token reuse...). */

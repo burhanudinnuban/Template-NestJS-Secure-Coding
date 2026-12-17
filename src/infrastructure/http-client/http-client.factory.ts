@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import type { HttpClientOptions, HttpClientStatus } from './http-client.types.js';
 import { ResilientHttpClient } from './resilient-http.client.js';
 

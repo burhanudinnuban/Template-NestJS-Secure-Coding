@@ -2,7 +2,7 @@ import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@ne
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import type { AppConfig } from '../../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import { ApiRequestLog } from '../entities/api-request-log.entity.js';
 import type { ApiRequestRecord } from '../monitoring.types.js';
 

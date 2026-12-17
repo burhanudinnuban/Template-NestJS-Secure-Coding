@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { AppBaseEntity } from '../../../common/entities/base.entity.js';
+import { AppBaseEntity } from '#common/entities/base.entity.js';
 
 export const ALERT_SEVERITIES = ['low', 'medium', 'high', 'critical'] as const;
 export type AlertSeverity = (typeof ALERT_SEVERITIES)[number];

@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { AppException } from '../../common/exceptions/app.exception.js';
+import { AppException } from '#common/exceptions/app.exception.js';
 
 export const FileErrors = {
   /** Also used when the file exists but belongs to someone else (do not reveal existence). */

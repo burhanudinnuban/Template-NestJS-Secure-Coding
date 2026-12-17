@@ -1,8 +1,8 @@
 import { type CanActivate, type ExecutionContext, Injectable, Logger } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
-import { CommonErrors } from '../../../common/exceptions/common.errors.js';
-import type { AuthenticatedRequest } from '../../../common/http/request.utils.js';
+import { IS_PUBLIC_KEY } from '#common/decorators/public.decorator.js';
+import { CommonErrors } from '#common/exceptions/common.errors.js';
+import type { AuthenticatedRequest } from '#common/http/request.utils.js';
 import { ACCESS_POLICY_KEY, type AccessPolicy } from '../decorators/access-policy.decorator.js';
 
 /**

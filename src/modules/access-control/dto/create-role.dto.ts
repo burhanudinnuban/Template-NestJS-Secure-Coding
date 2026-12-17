@@ -12,9 +12,9 @@ import {
   Matches,
   MaxLength,
 } from 'class-validator';
-import { IsOptionalNotNull } from '../../../common/validation/optional.js';
-import { trim, trimLowercase } from '../../../common/validation/transformers.js';
-import { msg } from '../../../common/validation/validation-message.js';
+import { IsOptionalNotNull } from '#common/validation/optional.js';
+import { trim, trimLowercase } from '#common/validation/transformers.js';
+import { msg } from '#common/validation/validation-message.js';
 import { ALL_PERMISSIONS, type Permission } from '../permission-catalog.js';
 
 /**

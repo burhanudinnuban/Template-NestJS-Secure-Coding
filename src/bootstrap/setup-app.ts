@@ -2,9 +2,9 @@ import { VersioningType } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
-import { DEFAULT_API_VERSION } from '../common/versioning/api-version.js';
-import type { AppConfig } from '../config/configuration.js';
-import { RequestTrackingMiddleware } from '../modules/monitoring/request-tracking.middleware.js';
+import { DEFAULT_API_VERSION } from '#common/versioning/api-version.js';
+import type { AppConfig } from '#config/configuration.js';
+import { RequestTrackingMiddleware } from '#modules/monitoring/request-tracking.middleware.js';
 
 /**
  * HTTP-level hardening, applied in this order:

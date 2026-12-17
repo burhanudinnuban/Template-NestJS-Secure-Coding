@@ -1,6 +1,6 @@
 import { Column, Entity, Index, JoinTable, ManyToMany } from 'typeorm';
-import { SoftDeletableEntity } from '../../../common/entities/base.entity.js';
-import { Role } from '../../access-control/entities/role.entity.js';
+import { SoftDeletableEntity } from '#common/entities/base.entity.js';
+import { Role } from '#modules/access-control/entities/role.entity.js';
 
 @Entity({ name: 'users' })
 @Index('UQ_users_email', ['email'], { unique: true, where: '"deleted_at" IS NULL' })

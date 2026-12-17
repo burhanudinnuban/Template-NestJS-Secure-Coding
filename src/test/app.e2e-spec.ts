@@ -10,17 +10,17 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
 import { DataSource } from 'typeorm';
-import { AppModule } from '../app.module.js';
-import { setupApp } from '../bootstrap/setup-app.js';
-import { base32Decode, hotp, totpStep } from '../common/security/totp.js';
-import { AccessControlService } from '../modules/access-control/access-control.service.js';
+import { AppModule } from '#app.module.js';
+import { setupApp } from '#bootstrap/setup-app.js';
+import { base32Decode, hotp, totpStep } from '#common/security/totp.js';
+import { AccessControlService } from '#modules/access-control/access-control.service.js';
 import {
   type CaptchaChallenge,
   formatSolution,
   solveChallenge,
-} from '../modules/captcha/captcha.crypto.js';
-import { ApiAnalyticsService } from '../modules/monitoring/analytics/api-analytics.service.js';
-import { UsersService } from '../modules/users/users.service.js';
+} from '#modules/captcha/captcha.crypto.js';
+import { ApiAnalyticsService } from '#modules/monitoring/analytics/api-analytics.service.js';
+import { UsersService } from '#modules/users/users.service.js';
 
 function seedCredentials(): { email: string; password: string } {
   const email = process.env.SEED_ADMIN_EMAIL;

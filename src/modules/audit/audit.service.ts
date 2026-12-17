@@ -4,9 +4,9 @@ import { ConfigService } from '@nestjs/config';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, type SelectQueryBuilder } from 'typeorm';
-import { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import type { AppConfig } from '../../config/configuration.js';
+import { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { AppConfig } from '#config/configuration.js';
 import type { AuditAction } from './audit-action.enum.js';
 import { AuditEvents, AuditRecordedEvent } from './audit.events.js';
 import {

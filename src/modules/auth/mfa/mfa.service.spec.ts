@@ -1,20 +1,20 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Redis } from 'ioredis';
-import type { AuthenticatedUser } from '../../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../../common/interfaces/request-meta.interface.js';
-import type { PasswordHasher } from '../../../common/security/password-hasher.service.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { PasswordHasher } from '#common/security/password-hasher.service.js';
 import {
   base32Decode,
   hotp,
   normalizeRecoveryCode,
   RECOVERY_CODE_COUNT,
   totpStep,
-} from '../../../common/security/totp.js';
-import type { AppConfig } from '../../../config/configuration.js';
-import type { AccessControlService } from '../../access-control/access-control.service.js';
-import { AuditAction } from '../../audit/audit-action.enum.js';
-import type { AuditService } from '../../audit/audit.service.js';
-import type { UsersService } from '../../users/users.service.js';
+} from '#common/security/totp.js';
+import type { AppConfig } from '#config/configuration.js';
+import type { AccessControlService } from '#modules/access-control/access-control.service.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import type { AuditService } from '#modules/audit/audit.service.js';
+import type { UsersService } from '#modules/users/users.service.js';
 import type { LoginAttemptService } from '../services/login-attempt.service.js';
 import { MfaCryptoService } from './mfa-crypto.service.js';
 import { MfaService } from './mfa.service.js';

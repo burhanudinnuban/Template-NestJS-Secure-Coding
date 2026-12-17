@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { AcceptLanguageResolver, HeaderResolver, I18nModule, QueryResolver } from 'nestjs-i18n';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 
 export const SUPPORTED_LANGUAGES = ['id', 'en'] as const;
 

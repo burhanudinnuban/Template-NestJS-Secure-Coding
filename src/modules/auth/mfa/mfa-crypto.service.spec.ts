@@ -1,5 +1,5 @@
 import type { ConfigService } from '@nestjs/config';
-import type { AppConfig } from '../../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import { MfaCryptoService } from './mfa-crypto.service.js';
 
 function service(keyMaterial = 'k'.repeat(32)): MfaCryptoService {

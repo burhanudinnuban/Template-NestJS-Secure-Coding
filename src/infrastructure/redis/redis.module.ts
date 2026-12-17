@@ -1,7 +1,7 @@
 import { Global, Logger, Module, type OnApplicationShutdown } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import { CacheService } from './cache.service.js';
 import { InjectRedis, REDIS_CLIENT } from './redis.constants.js';
 import { RedisThrottlerStorage } from './redis-throttler.storage.js';

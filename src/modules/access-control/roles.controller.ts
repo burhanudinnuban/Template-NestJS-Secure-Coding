@@ -12,12 +12,12 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { I18n, I18nContext } from 'nestjs-i18n';
-import { CurrentUser, ReqMeta } from '../../common/decorators/index.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { ApiDataResponse } from '../../common/swagger/api-response.decorators.js';
-import { MenuPermissions } from '../menus/menus.permissions.js';
-import { UserPermissions } from '../users/users.permissions.js';
+import { CurrentUser, ReqMeta } from '#common/decorators/index.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { ApiDataResponse } from '#common/swagger/api-response.decorators.js';
+import { MenuPermissions } from '#modules/menus/menus.permissions.js';
+import { UserPermissions } from '#modules/users/users.permissions.js';
 import { RequireAnyPermission, RequirePermissions } from './decorators/access-policy.decorator.js';
 import { CreateRoleDto } from './dto/create-role.dto.js';
 import { PermissionGroupDto } from './dto/permission-group.dto.js';

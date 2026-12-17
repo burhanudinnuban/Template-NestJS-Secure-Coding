@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
-import { sha256 } from '../../../common/security/crypto.util.js';
-import type { AppConfig } from '../../../config/configuration.js';
-import { InjectRedis } from '../../../infrastructure/redis/redis.constants.js';
+import { sha256 } from '#common/security/crypto.util.js';
+import type { AppConfig } from '#config/configuration.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 
 export interface AttemptResult {
   allowed: boolean;

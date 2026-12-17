@@ -1,9 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
-import type { AuthenticatedUser } from '../../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../../common/interfaces/request-meta.interface.js';
-import { PasswordHasher } from '../../../common/security/password-hasher.service.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { PasswordHasher } from '#common/security/password-hasher.service.js';
 import {
   buildOtpAuthUri,
   generateRecoveryCodes,
@@ -11,13 +11,13 @@ import {
   isTotpCodeFormat,
   normalizeRecoveryCode,
   verifyTotp,
-} from '../../../common/security/totp.js';
-import type { AppConfig } from '../../../config/configuration.js';
-import { InjectRedis } from '../../../infrastructure/redis/redis.constants.js';
-import { AccessControlService } from '../../access-control/access-control.service.js';
-import { AuditAction } from '../../audit/audit-action.enum.js';
-import { AuditService } from '../../audit/audit.service.js';
-import { UsersService } from '../../users/users.service.js';
+} from '#common/security/totp.js';
+import type { AppConfig } from '#config/configuration.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
+import { AccessControlService } from '#modules/access-control/access-control.service.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditService } from '#modules/audit/audit.service.js';
+import { UsersService } from '#modules/users/users.service.js';
 import { AuthErrors } from '../auth.errors.js';
 import { LoginAttemptService } from '../services/login-attempt.service.js';
 import { MfaCryptoService } from './mfa-crypto.service.js';

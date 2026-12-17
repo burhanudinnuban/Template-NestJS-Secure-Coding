@@ -1,6 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { IsIn, IsOptional } from 'class-validator';
-import { msg } from '../../../common/validation/validation-message.js';
+import { msg } from '#common/validation/validation-message.js';
 import { MENU_AREAS, type MenuArea } from '../menu.constants.js';
 
 export class QueryMenusDto {

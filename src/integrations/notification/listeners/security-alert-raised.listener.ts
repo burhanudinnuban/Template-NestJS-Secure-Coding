@@ -2,11 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
 import { I18nService } from 'nestjs-i18n';
-import type { AppConfig } from '../../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import {
   SecurityAlertEvents,
   SecurityAlertRaisedEvent,
-} from '../../../modules/monitoring/alerts/security-alerts.service.js';
+} from '#modules/monitoring/alerts/security-alerts.service.js';
 import { NotificationService } from '../notification.service.js';
 
 /** High and critical alerts go to the security team (SECURITY_ALERT_RECIPIENT), if set. */

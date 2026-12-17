@@ -1,10 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEmail, IsIn, IsNotEmpty, IsString, IsStrongPassword, MaxLength } from 'class-validator';
-import { IsOptionalNotNull } from '../../../common/validation/optional.js';
-import { trim, trimLowercase } from '../../../common/validation/transformers.js';
-import { msg } from '../../../common/validation/validation-message.js';
-import { SUPPORTED_LANGUAGES } from '../../../infrastructure/i18n/app-i18n.module.js';
+import { IsOptionalNotNull } from '#common/validation/optional.js';
+import { trim, trimLowercase } from '#common/validation/transformers.js';
+import { msg } from '#common/validation/validation-message.js';
+import { SUPPORTED_LANGUAGES } from '#infrastructure/i18n/app-i18n.module.js';
 import { PASSWORD_MAX_LENGTH, PASSWORD_POLICY } from '../users.constants.js';
 import { IsRoleIdList, MAX_ROLES_PER_USER } from './role-ids.validation.js';
 

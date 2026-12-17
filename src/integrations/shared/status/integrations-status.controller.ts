@@ -1,7 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiOkResponse, ApiTags } from '@nestjs/swagger';
-import { HttpClientFactory } from '../../../infrastructure/http-client/http-client.factory.js';
-import { RequirePermissions } from '../../../modules/access-control/decorators/access-policy.decorator.js';
+import { HttpClientFactory } from '#infrastructure/http-client/http-client.factory.js';
+import { RequirePermissions } from '#modules/access-control/decorators/access-policy.decorator.js';
 import { IntegrationPermissions } from '../integrations.permissions.js';
 import { IntegrationStatusDto } from './integration-status.dto.js';
 

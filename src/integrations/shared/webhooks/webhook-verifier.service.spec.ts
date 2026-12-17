@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import { hmacSha256 } from '../../../common/security/crypto.util.js';
+import { hmacSha256 } from '#common/security/crypto.util.js';
 import { WebhookVerifier } from './webhook-verifier.service.js';
 
 const SECRET = 'a'.repeat(32);

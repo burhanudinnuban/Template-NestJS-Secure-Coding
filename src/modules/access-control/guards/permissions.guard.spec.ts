@@ -1,7 +1,7 @@
 import type { ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
-import type { AuthenticatedUser } from '../../../common/interfaces/authenticated-user.interface.js';
+import { IS_PUBLIC_KEY } from '#common/decorators/public.decorator.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
 import { ACCESS_POLICY_KEY, type AccessPolicy } from '../decorators/access-policy.decorator.js';
 import { PermissionsGuard } from './permissions.guard.js';
 

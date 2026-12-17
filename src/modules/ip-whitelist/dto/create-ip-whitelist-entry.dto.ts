@@ -10,10 +10,10 @@ import {
   ValidateBy,
   type ValidationOptions,
 } from 'class-validator';
-import { isIpNetwork, MAX_NETWORK_LENGTH } from '../../../common/security/ip-address.util.js';
-import { IsOptionalNotNull } from '../../../common/validation/optional.js';
-import { trim } from '../../../common/validation/transformers.js';
-import { msg } from '../../../common/validation/validation-message.js';
+import { isIpNetwork, MAX_NETWORK_LENGTH } from '#common/security/ip-address.util.js';
+import { IsOptionalNotNull } from '#common/validation/optional.js';
+import { trim } from '#common/validation/transformers.js';
+import { msg } from '#common/validation/validation-message.js';
 
 /** IPv4/IPv6 address or CIDR network accepted by the allow-list (see ip-address.util.ts). */
 const IsIpNetwork = (options?: ValidationOptions) =>

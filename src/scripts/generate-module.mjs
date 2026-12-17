@@ -84,7 +84,7 @@ export class ${n.pascalPlural}Module {}
 `,
 
   [`entities/${n.kebab}.entity.ts`]: `import { Column, Entity, Index } from 'typeorm';
-import { SoftDeletableEntity } from '../../../common/entities/base.entity.js';
+import { SoftDeletableEntity } from '#common/entities/base.entity.js';
 
 @Entity({ name: '${n.table}' })
 export class ${n.pascal} extends SoftDeletableEntity {
@@ -103,8 +103,8 @@ export class ${n.pascal} extends SoftDeletableEntity {
   [`dto/create-${n.kebab}.dto.ts`]: `import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
-import { trim } from '../../../common/validation/transformers.js';
-import { msg } from '../../../common/validation/validation-message.js';
+import { trim } from '#common/validation/transformers.js';
+import { msg } from '#common/validation/validation-message.js';
 
 export class Create${n.pascal}Dto {
   @ApiProperty({ maxLength: 150 })
@@ -129,7 +129,7 @@ import { Create${n.pascal}Dto } from './create-${n.kebab}.dto.js';
 export class Update${n.pascal}Dto extends PartialType(Create${n.pascal}Dto) {}
 `,
 
-  [`dto/query-${n.kebabPlural}.dto.ts`]: `import { PaginationQueryDto } from '../../../common/dto/pagination-query.dto.js';
+  [`dto/query-${n.kebabPlural}.dto.ts`]: `import { PaginationQueryDto } from '#common/dto/pagination-query.dto.js';
 
 /** Add module-specific filters here (validate every one of them). */
 export class Query${n.pascalPlural}Dto extends PaginationQueryDto {}
@@ -161,7 +161,7 @@ export class ${n.pascal}ResponseDto {
 `,
 
   [`${n.kebabPlural}.errors.ts`]: `import { HttpStatus } from '@nestjs/common';
-import { AppException } from '../../common/exceptions/app.exception.js';
+import { AppException } from '#common/exceptions/app.exception.js';
 
 export const ${n.pascal}Errors = {
   notFound: () =>
@@ -177,7 +177,7 @@ export const ${n.pascal}Errors = {
 import { InjectRepository } from '@nestjs/typeorm';
 import type { DeepPartial } from 'typeorm';
 import { Repository } from 'typeorm';
-import { escapeLikePattern } from '../../common/database/query.utils.js';
+import { escapeLikePattern } from '#common/database/query.utils.js';
 import type { Query${n.pascalPlural}Dto } from './dto/query-${n.kebabPlural}.dto.js';
 import { ${n.pascal} } from './entities/${n.kebab}.entity.js';
 
@@ -220,11 +220,11 @@ export class ${n.pascalPlural}Repository {
 `,
 
   [`${n.kebabPlural}.service.ts`]: `import { Injectable } from '@nestjs/common';
-import { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import { AuditService } from '../audit/audit.service.js';
+import { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditService } from '#modules/audit/audit.service.js';
 import type { Create${n.pascal}Dto } from './dto/create-${n.kebab}.dto.js';
 import type { Query${n.pascalPlural}Dto } from './dto/query-${n.kebabPlural}.dto.js';
 import type { Update${n.pascal}Dto } from './dto/update-${n.kebab}.dto.js';
@@ -326,19 +326,19 @@ export class ${n.pascalPlural}Service {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, ReqMeta } from '../../common/decorators/index.js';
-import type { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
+import { CurrentUser, ReqMeta } from '#common/decorators/index.js';
+import type { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
 import {
   ApiDataResponse,
   ApiPaginatedResponse,
-} from '../../common/swagger/api-response.decorators.js';
+} from '#common/swagger/api-response.decorators.js';
 import { Create${n.pascal}Dto } from './dto/create-${n.kebab}.dto.js';
 import { ${n.pascal}ResponseDto } from './dto/${n.kebab}-response.dto.js';
 import { Query${n.pascalPlural}Dto } from './dto/query-${n.kebabPlural}.dto.js';
 import { Update${n.pascal}Dto } from './dto/update-${n.kebab}.dto.js';
-import { RequirePermissions } from '../access-control/decorators/access-policy.decorator.js';
+import { RequirePermissions } from '#modules/access-control/decorators/access-policy.decorator.js';
 import { ${n.pascal}Permissions } from './${n.kebabPlural}.permissions.js';
 import { ${n.pascalPlural}Service } from './${n.kebabPlural}.service.js';
 
@@ -407,9 +407,9 @@ export class ${n.pascalPlural}Controller {
 }
 `,
 
-  [`${n.kebabPlural}.service.spec.ts`]: `import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import type { AuditService } from '../audit/audit.service.js';
+  [`${n.kebabPlural}.service.spec.ts`]: `import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { AuditService } from '#modules/audit/audit.service.js';
 import type { ${n.pascal} } from './entities/${n.kebab}.entity.js';
 import type { ${n.pascalPlural}Repository } from './${n.kebabPlural}.repository.js';
 import { ${n.pascal}Permissions } from './${n.kebabPlural}.permissions.js';
@@ -505,7 +505,7 @@ const catalog = join(SRC, 'modules', 'access-control', 'permission-catalog.ts');
 insertAtMarker(
   catalog,
   '// <generator:permission-imports>',
-  `import { ${n.pascal}Permissions } from '../${n.kebabPlural}/${n.kebabPlural}.permissions.js';`,
+  `import { ${n.pascal}Permissions } from '#modules/${n.kebabPlural}/${n.kebabPlural}.permissions.js';`,
 );
 insertAtMarker(
   catalog,

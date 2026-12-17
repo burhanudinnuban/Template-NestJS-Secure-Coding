@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import { generateSecureToken, sha256 } from '../../../common/security/crypto.util.js';
-import { InjectRedis } from '../../../infrastructure/redis/redis.constants.js';
+import { generateSecureToken, sha256 } from '#common/security/crypto.util.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 
 /** Time to enter the code after the password was accepted. */
 export const MFA_CHALLENGE_TTL_SECONDS = 300;

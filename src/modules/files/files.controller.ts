@@ -23,17 +23,14 @@ import {
   ApiProduces,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser, ReqMeta, RequestTimeout } from '../../common/decorators/index.js';
-import { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
-import type { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { buildContentDisposition } from '../../common/security/file-name.util.js';
-import {
-  ApiDataResponse,
-  ApiPaginatedResponse,
-} from '../../common/swagger/api-response.decorators.js';
-import { RequirePermissions } from '../access-control/decorators/access-policy.decorator.js';
+import { CurrentUser, ReqMeta, RequestTimeout } from '#common/decorators/index.js';
+import { PaginationQueryDto } from '#common/dto/pagination-query.dto.js';
+import type { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { buildContentDisposition } from '#common/security/file-name.util.js';
+import { ApiDataResponse, ApiPaginatedResponse } from '#common/swagger/api-response.decorators.js';
+import { RequirePermissions } from '#modules/access-control/decorators/access-policy.decorator.js';
 import { FileResponseDto } from './dto/file-response.dto.js';
 import { FilePermissions } from './files.permissions.js';
 import { FilesService } from './files.service.js';

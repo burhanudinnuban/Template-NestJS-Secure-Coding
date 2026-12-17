@@ -47,6 +47,11 @@ Langkah setelahnya:
 
 ## Cara manual
 
+> Lebih cepat dengan snippet: buat file dengan nama sesuai pola, lalu ketik `be-module`,
+> `be-controller`, `be-service`, `be-entity`, `be-dto`, dan seterusnya, + `Tab`. Import ke luar modul
+> memakai alias `#common/…`, `#modules/<nama>/…` (bukan `../../`). Lihat
+> [MANUAL-CODING.md](MANUAL-CODING.md).
+
 1. Buat folder `src/modules/<nama-plural>/` dengan struktur seperti di atas (contek modul `users`).
    Buat `<nama>.permissions.ts` lalu daftarkan di `permission-catalog.ts` dan `permissions.json` (id & en);
    unit test `permission-catalog.spec.ts` gagal jika label terjemahannya lupa ditambahkan.

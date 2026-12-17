@@ -1,7 +1,7 @@
 import { applyDecorators, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { Public } from '../../../common/decorators/public.decorator.js';
+import { Public } from '#common/decorators/public.decorator.js';
 
 /**
  * Marks a controller method as an inbound webhook endpoint:

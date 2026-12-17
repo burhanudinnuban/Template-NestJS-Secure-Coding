@@ -2,9 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
-import type { RequestMeta } from '../../../common/interfaces/request-meta.interface.js';
-import type { AppConfig } from '../../../config/configuration.js';
-import { InjectRedis } from '../../../infrastructure/redis/redis.constants.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { AppConfig } from '#config/configuration.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 
 interface SessionRecord {
   userId: string;

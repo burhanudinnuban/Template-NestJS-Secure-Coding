@@ -1,5 +1,5 @@
 import type { ConfigService } from '@nestjs/config';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import { HttpClientFactory } from './http-client.factory.js';
 
 function createFactory({ isProduction = false, allowedHosts = [] as string[] } = {}) {

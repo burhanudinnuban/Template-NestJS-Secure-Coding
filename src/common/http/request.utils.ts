@@ -1,6 +1,6 @@
 import type { Request } from 'express';
-import type { AuthenticatedUser } from '../interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../interfaces/request-meta.interface.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
 
 /** Express request after `JwtAuthGuard` has run. */
 export interface AuthenticatedRequest extends Request {

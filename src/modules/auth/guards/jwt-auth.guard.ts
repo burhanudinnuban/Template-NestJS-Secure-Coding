@@ -1,9 +1,9 @@
 import { type CanActivate, type ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { IS_PUBLIC_KEY } from '../../../common/decorators/public.decorator.js';
-import { CommonErrors } from '../../../common/exceptions/common.errors.js';
-import type { AuthenticatedRequest } from '../../../common/http/request.utils.js';
-import { AccessControlService } from '../../access-control/access-control.service.js';
+import { IS_PUBLIC_KEY } from '#common/decorators/public.decorator.js';
+import { CommonErrors } from '#common/exceptions/common.errors.js';
+import type { AuthenticatedRequest } from '#common/http/request.utils.js';
+import { AccessControlService } from '#modules/access-control/access-control.service.js';
 import { AuthErrors } from '../auth.errors.js';
 import { AuthCookieService } from '../services/auth-cookie.service.js';
 import { SessionService } from '../services/session.service.js';

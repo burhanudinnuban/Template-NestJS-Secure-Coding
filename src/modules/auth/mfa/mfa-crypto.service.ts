@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AppConfig } from '../../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 
 const VERSION = 'v1';
 const IV_BYTES = 12;

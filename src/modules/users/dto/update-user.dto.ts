@@ -1,7 +1,7 @@
 import { ApiPropertyOptional, PartialType, PickType } from '@nestjs/swagger';
 import { IsBoolean } from 'class-validator';
-import { IsOptionalNotNull } from '../../../common/validation/optional.js';
-import { msg } from '../../../common/validation/validation-message.js';
+import { IsOptionalNotNull } from '#common/validation/optional.js';
+import { msg } from '#common/validation/validation-message.js';
 import { CreateUserDto } from './create-user.dto.js';
 
 /**

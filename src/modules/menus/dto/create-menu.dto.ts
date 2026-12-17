@@ -17,11 +17,11 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { IsOptionalNotNull } from '../../../common/validation/optional.js';
-import { trim, trimLowercase } from '../../../common/validation/transformers.js';
-import { msg } from '../../../common/validation/validation-message.js';
-import { ROLE_CODE_PATTERN } from '../../access-control/dto/create-role.dto.js';
-import { ALL_PERMISSIONS, type Permission } from '../../access-control/permission-catalog.js';
+import { IsOptionalNotNull } from '#common/validation/optional.js';
+import { trim, trimLowercase } from '#common/validation/transformers.js';
+import { msg } from '#common/validation/validation-message.js';
+import { ROLE_CODE_PATTERN } from '#modules/access-control/dto/create-role.dto.js';
+import { ALL_PERMISSIONS, type Permission } from '#modules/access-control/permission-catalog.js';
 import { IsMenuPath } from '../menu-path.js';
 import { MENU_AREAS, MENU_ICONS, MENU_PATH_MAX_LENGTH, type MenuArea } from '../menu.constants.js';
 import { MenuLabelsDto } from './menu-labels.dto.js';

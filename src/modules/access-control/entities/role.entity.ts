@@ -1,6 +1,6 @@
 import { Column, Entity, Index, ManyToMany } from 'typeorm';
-import { AppBaseEntity } from '../../../common/entities/base.entity.js';
-import type { User } from '../../users/entities/user.entity.js';
+import { AppBaseEntity } from '#common/entities/base.entity.js';
+import type { User } from '#modules/users/entities/user.entity.js';
 
 /**
  * A named group of permissions. System roles (`admin`, `user`) are created by a migration;

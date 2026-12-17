@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { RoleSummaryDto } from '../../access-control/dto/role-response.dto.js';
+import { RoleSummaryDto } from '#modules/access-control/dto/role-response.dto.js';
 import type { User } from '../entities/user.entity.js';
 
 /**

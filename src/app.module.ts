@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard } from '@nestjs/throttler';
-import { CoreModule } from './core/core.module.js';
-import { InfrastructureModule } from './infrastructure/infrastructure.module.js';
-import { INTEGRATION_MODULES } from './integrations/index.js';
-import { PermissionsGuard } from './modules/access-control/guards/permissions.guard.js';
-import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard.js';
-import { FEATURE_MODULES } from './modules/index.js';
-import { IpWhitelistGuard } from './modules/ip-whitelist/guards/ip-whitelist.guard.js';
+import { CoreModule } from '#core/core.module.js';
+import { InfrastructureModule } from '#infrastructure/infrastructure.module.js';
+import { INTEGRATION_MODULES } from '#integrations/index.js';
+import { PermissionsGuard } from '#modules/access-control/guards/permissions.guard.js';
+import { JwtAuthGuard } from '#modules/auth/guards/jwt-auth.guard.js';
+import { FEATURE_MODULES } from '#modules/index.js';
+import { IpWhitelistGuard } from '#modules/ip-whitelist/guards/ip-whitelist.guard.js';
 
 @Module({
   imports: [CoreModule, InfrastructureModule, ...FEATURE_MODULES, ...INTEGRATION_MODULES],

@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { Redis } from 'ioredis';
-import { sha256, verifyHmacSignature } from '../../../common/security/crypto.util.js';
-import { InjectRedis } from '../../../infrastructure/redis/redis.constants.js';
+import { sha256, verifyHmacSignature } from '#common/security/crypto.util.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 import { WebhookErrors } from './webhook.errors.js';
 
 export interface WebhookVerificationInput {

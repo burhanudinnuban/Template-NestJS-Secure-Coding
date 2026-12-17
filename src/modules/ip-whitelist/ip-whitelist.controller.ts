@@ -12,16 +12,13 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, ReqMeta } from '../../common/decorators/index.js';
-import type { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { formatIpAddress, parseIpAddress } from '../../common/security/ip-address.util.js';
-import {
-  ApiDataResponse,
-  ApiPaginatedResponse,
-} from '../../common/swagger/api-response.decorators.js';
-import { RequirePermissions } from '../access-control/decorators/access-policy.decorator.js';
+import { CurrentUser, ReqMeta } from '#common/decorators/index.js';
+import type { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { formatIpAddress, parseIpAddress } from '#common/security/ip-address.util.js';
+import { ApiDataResponse, ApiPaginatedResponse } from '#common/swagger/api-response.decorators.js';
+import { RequirePermissions } from '#modules/access-control/decorators/access-policy.decorator.js';
 import { CreateIpWhitelistEntryDto } from './dto/create-ip-whitelist-entry.dto.js';
 import {
   CurrentIpResponseDto,

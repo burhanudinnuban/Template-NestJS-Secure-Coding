@@ -1,0 +1,546 @@
+// Backend snippets for VS Code — type the prefix ("be-") and press Tab.
+// FILE snippets read names from the file name: create the file with the right name first
+// (e.g. work-orders.service.ts), then type the prefix in the empty file.
+// Every snippet is checked to compile and pass ESLint. Guide: docs/MANUAL-CODING.md
+{
+  "be-module: Module NestJS (file: <plural>.module.ts)": {
+    "scope": "typescript",
+    "prefix": "be-module",
+    "description": "Module NestJS (file: <plural>.module.ts)",
+    "body": [
+      "import { Module } from '@nestjs/common';",
+      "import { TypeOrmModule } from '@nestjs/typeorm';",
+      "import { ${1:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/${1:/pascalcase}/}} } from './entities/${2:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/$1/}}.entity.js';",
+      "import { ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Controller } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.controller.js';",
+      "import { ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Repository } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.repository.js';",
+      "import { ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.service.js';",
+      "",
+      "@Module({",
+      "  imports: [TypeOrmModule.forFeature([$1])],",
+      "  controllers: [${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Controller],",
+      "  providers: [${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service, ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Repository],",
+      "  exports: [${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service],",
+      "})",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Module {}",
+      "$0"
+    ]
+  },
+  "be-controller: Controller: list + detail, permission per route (file: <plural>.controller.ts)": {
+    "scope": "typescript",
+    "prefix": "be-controller",
+    "description": "Controller: list + detail, permission per route (file: <plural>.controller.ts)",
+    "body": [
+      "import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';",
+      "import { ApiBearerAuth, ApiCookieAuth, ApiTags } from '@nestjs/swagger';",
+      "import type { PaginatedResult } from '#common/dto/paginated-result.js';",
+      "import { ApiDataResponse, ApiPaginatedResponse } from '#common/swagger/api-response.decorators.js';",
+      "import { RequirePermissions } from '#modules/access-control/decorators/access-policy.decorator.js';",
+      "import { ${1:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/${1:/pascalcase}/}}ResponseDto } from './dto/${2:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/$1/}}-response.dto.js';",
+      "import { Query${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto } from './dto/query-${TM_FILENAME_BASE/^([^.]+).*$/$1/}.dto.js';",
+      "import { $1Permissions } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.permissions.js';",
+      "import { ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.service.js';",
+      "",
+      "/** Every route declares the permission it needs (deny by default). */",
+      "@ApiTags('${3:${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}}')",
+      "@ApiCookieAuth()",
+      "@ApiBearerAuth()",
+      "@Controller({ path: '${TM_FILENAME_BASE/^([^.]+).*$/$1/}', version: '1' })",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Controller {",
+      "  constructor(private readonly service: ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service) {}",
+      "",
+      "  @Get()",
+      "  @RequirePermissions($1Permissions.READ)",
+      "  @ApiPaginatedResponse($1ResponseDto)",
+      "  async list(@Query() query: Query${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto): Promise<PaginatedResult<$1ResponseDto>> {",
+      "    const result = await this.service.list(query);",
+      "    return result.map((entity) => $1ResponseDto.fromEntity(entity));",
+      "  }",
+      "",
+      "  @Get(':id')",
+      "  @RequirePermissions($1Permissions.READ)",
+      "  @ApiDataResponse($1ResponseDto)",
+      "  async getById(@Param('id', ParseUUIDPipe) id: string): Promise<$1ResponseDto> {",
+      "    return $1ResponseDto.fromEntity(await this.service.getById(id));",
+      "  }",
+      "  $0",
+      "}"
+    ]
+  },
+  "be-service: Service: business rules, no HTTP and no SQL (file: <plural>.service.ts)": {
+    "scope": "typescript",
+    "prefix": "be-service",
+    "description": "Service: business rules, no HTTP and no SQL (file: <plural>.service.ts)",
+    "body": [
+      "import { Injectable } from '@nestjs/common';",
+      "import { PaginatedResult } from '#common/dto/paginated-result.js';",
+      "import type { Query${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto } from './dto/query-${TM_FILENAME_BASE/^([^.]+).*$/$1/}.dto.js';",
+      "import type { ${1:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/${1:/pascalcase}/}} } from './entities/${2:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/$1/}}.entity.js';",
+      "import { $1Errors } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.errors.js';",
+      "import { ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Repository } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.repository.js';",
+      "",
+      "/** Business rules of the ${TM_FILENAME_BASE/^([^.]+).*$/$1/} module. No HTTP and no SQL here. */",
+      "@Injectable()",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service {",
+      "  constructor(private readonly repository: ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Repository) {}",
+      "",
+      "  async list(query: Query${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto): Promise<PaginatedResult<$1>> {",
+      "    const [items, total] = await this.repository.findPaginated(query);",
+      "    return PaginatedResult.of(items, total, query.page, query.limit);",
+      "  }",
+      "",
+      "  async getById(id: string): Promise<$1> {",
+      "    const entity = await this.repository.findById(id);",
+      "    if (!entity) {",
+      "      throw $1Errors.notFound();",
+      "    }",
+      "    return entity;",
+      "  }",
+      "  $0",
+      "}"
+    ]
+  },
+  "be-repository: Repository: the only place with database access (file: <plural>.repository.ts)": {
+    "scope": "typescript",
+    "prefix": "be-repository",
+    "description": "Repository: the only place with database access (file: <plural>.repository.ts)",
+    "body": [
+      "import { Injectable } from '@nestjs/common';",
+      "import { InjectRepository } from '@nestjs/typeorm';",
+      "import { Repository } from 'typeorm';",
+      "import type { Query${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto } from './dto/query-${TM_FILENAME_BASE/^([^.]+).*$/$1/}.dto.js';",
+      "import { ${1:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/${1:/pascalcase}/}} } from './entities/${2:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/$1/}}.entity.js';",
+      "",
+      "/** All database access of the module. Always bind values as parameters (:name). */",
+      "@Injectable()",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Repository {",
+      "  constructor(@InjectRepository($1) private readonly repository: Repository<$1>) {}",
+      "",
+      "  findById(id: string): Promise<$1 | null> {",
+      "    return this.repository.findOneBy({ id });",
+      "  }",
+      "",
+      "  findPaginated(query: Query${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto): Promise<[$1[], number]> {",
+      "    return this.repository",
+      "      .createQueryBuilder('row')",
+      "      .orderBy('row.createdAt', 'DESC')",
+      "      .skip(query.skip)",
+      "      .take(query.limit)",
+      "      .getManyAndCount();",
+      "  }",
+      "  $0",
+      "}"
+    ]
+  },
+  "be-entity: Entity TypeORM, UUID + timestamps + soft delete (file: <singular>.entity.ts)": {
+    "scope": "typescript",
+    "prefix": "be-entity",
+    "description": "Entity TypeORM, UUID + timestamps + soft delete (file: <singular>.entity.ts)",
+    "body": [
+      "import { Column, Entity } from 'typeorm';",
+      "import { SoftDeletableEntity } from '#common/entities/base.entity.js';",
+      "",
+      "@Entity({ name: '${1:${TM_FILENAME_BASE/(\\..*$)|(-)/${2:+_}/g}s}' })",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/} extends SoftDeletableEntity {",
+      "  @Column({ type: 'varchar', length: ${2:150} })",
+      "  ${3:name}: string;",
+      "  $0",
+      "}"
+    ]
+  },
+  "be-dto: DTO input, validated (file: create-<name>.dto.ts / update-<name>.dto.ts)": {
+    "scope": "typescript",
+    "prefix": "be-dto",
+    "description": "DTO input, validated (file: create-<name>.dto.ts / update-<name>.dto.ts)",
+    "body": [
+      "import { ApiProperty } from '@nestjs/swagger';",
+      "import { Transform } from 'class-transformer';",
+      "import { IsNotEmpty, IsString, MaxLength } from 'class-validator';",
+      "import { trim } from '#common/validation/transformers.js';",
+      "import { msg } from '#common/validation/validation-message.js';",
+      "",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto {",
+      "  @ApiProperty({ maxLength: ${2:150} })",
+      "  @Transform(trim)",
+      "  @IsString(msg('isString'))",
+      "  @IsNotEmpty(msg('isNotEmpty'))",
+      "  @MaxLength($2, msg('maxLength'))",
+      "  ${1:name}: string;",
+      "  $0",
+      "}"
+    ]
+  },
+  "be-dto-query: DTO query list (pagination + search) (file: query-<plural>.dto.ts)": {
+    "scope": "typescript",
+    "prefix": "be-dto-query",
+    "description": "DTO query list (pagination + search) (file: query-<plural>.dto.ts)",
+    "body": [
+      "import { PaginationQueryDto } from '#common/dto/pagination-query.dto.js';",
+      "",
+      "/** Add module-specific filters here (validate every one of them). */",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto extends PaginationQueryDto {",
+      "  $0",
+      "}"
+    ]
+  },
+  "be-dto-response: DTO response: map fields explicitly, never return the entity (file: <name>-response.dto.ts)": {
+    "scope": "typescript",
+    "prefix": "be-dto-response",
+    "description": "DTO response: map fields explicitly, never return the entity (file: <name>-response.dto.ts)",
+    "body": [
+      "import { ApiProperty } from '@nestjs/swagger';",
+      "import type { ${1:${TM_FILENAME_BASE/^(.+)-response\\..*$/${1:/pascalcase}/}} } from '../entities/${2:${TM_FILENAME_BASE/^(.+)-response\\..*$/$1/}}.entity.js';",
+      "",
+      "/** Map fields explicitly — never return the entity itself. */",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto {",
+      "  @ApiProperty({ format: 'uuid' }) id: string;",
+      "  @ApiProperty() ${3:name}: string;",
+      "  @ApiProperty({ type: String, format: 'date-time' }) createdAt: Date;",
+      "  @ApiProperty({ type: String, format: 'date-time' }) updatedAt: Date;",
+      "",
+      "  static fromEntity(entity: $1): ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Dto {",
+      "    return {",
+      "      id: entity.id,",
+      "      $3: entity.$3,",
+      "      createdAt: entity.createdAt,",
+      "      updatedAt: entity.updatedAt,",
+      "    };",
+      "  }",
+      "}"
+    ]
+  },
+  "be-errors: Error catalog of a module (file: <plural>.errors.ts)": {
+    "scope": "typescript",
+    "prefix": "be-errors",
+    "description": "Error catalog of a module (file: <plural>.errors.ts)",
+    "body": [
+      "import { HttpStatus } from '@nestjs/common';",
+      "import { AppException } from '#common/exceptions/app.exception.js';",
+      "",
+      "export const ${1:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/${1:/pascalcase}/}}Errors = {",
+      "  notFound: () =>",
+      "    new AppException({",
+      "      code: '${2:${TM_FILENAME_BASE/(s?\\..*$)|(-)|([a-z0-9])/${2:+_}${3:/upcase}/g}}_NOT_FOUND',",
+      "      status: HttpStatus.NOT_FOUND,",
+      "      messageKey: '${TM_FILENAME_BASE/^([^.]+).*$/$1/}.errors.notFound',",
+      "    }),",
+      "  $0",
+      "};"
+    ]
+  },
+  "be-permissions: Permission codes of a module (file: <plural>.permissions.ts)": {
+    "scope": "typescript",
+    "prefix": "be-permissions",
+    "description": "Permission codes of a module (file: <plural>.permissions.ts)",
+    "body": [
+      "/**",
+      " * Permissions of the ${TM_FILENAME_BASE/^([^.]+).*$/$1/} module. Register them in",
+      " * src/modules/access-control/permission-catalog.ts, then assign them in the Roles page.",
+      " */",
+      "export const ${1:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/${1:/pascalcase}/}}Permissions = {",
+      "  READ: '${TM_FILENAME_BASE/^([^.]+).*$/$1/}.read',",
+      "  CREATE: '${TM_FILENAME_BASE/^([^.]+).*$/$1/}.create',",
+      "  UPDATE: '${TM_FILENAME_BASE/^([^.]+).*$/$1/}.update',",
+      "  DELETE: '${TM_FILENAME_BASE/^([^.]+).*$/$1/}.delete',$0",
+      "} as const;"
+    ]
+  },
+  "be-listener: Event listener (@OnEvent) (file: <name>.listener.ts)": {
+    "scope": "typescript",
+    "prefix": "be-listener",
+    "description": "Event listener (@OnEvent) (file: <name>.listener.ts)",
+    "body": [
+      "import { Injectable, Logger } from '@nestjs/common';",
+      "import { OnEvent } from '@nestjs/event-emitter';",
+      "import { AuditEvents, AuditRecordedEvent } from '#modules/audit/audit.events.js';",
+      "",
+      "/** ${2:What this listener does.} */",
+      "@Injectable()",
+      "export class ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Listener {",
+      "  private readonly logger = new Logger(${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Listener.name);",
+      "",
+      "  @OnEvent(${1:AuditEvents.RECORDED})",
+      "  handle({ entry }: AuditRecordedEvent): void {",
+      "    this.logger.debug({ action: entry.action }, '${3:Event received}');",
+      "    $0",
+      "  }",
+      "}"
+    ]
+  },
+  "be-spec: Unit test of a service (file: <plural>.service.spec.ts)": {
+    "scope": "typescript",
+    "prefix": "be-spec",
+    "description": "Unit test of a service (file: <plural>.service.spec.ts)",
+    "body": [
+      "import type { ${1:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/${1:/pascalcase}/}} } from './entities/${2:${TM_FILENAME_BASE/^([^.]+?)s?\\..*$/$1/}}.entity.js';",
+      "import type { ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Repository } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.repository.js';",
+      "import { ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service } from './${TM_FILENAME_BASE/^([^.]+).*$/$1/}.service.js';",
+      "",
+      "describe('${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service', () => {",
+      "  const repository = {",
+      "    findById: vi.fn(),",
+      "    findPaginated: vi.fn(),",
+      "  };",
+      "  const service = new ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Service(repository as unknown as ${TM_FILENAME_BASE/^([^.]+).*$/${1:/pascalcase}/}Repository);",
+      "",
+      "  beforeEach(() => {",
+      "    vi.clearAllMocks();",
+      "  });",
+      "",
+      "  it('${3:returns the item when it exists}', async () => {",
+      "    const entity = { id: 'id-1' } as $1;",
+      "    repository.findById.mockResolvedValue(entity);",
+      "",
+      "    await expect(service.getById('id-1')).resolves.toBe(entity);",
+      "  });",
+      "  $0",
+      "});"
+    ]
+  },
+  "be-get: Endpoint GET with permission (inside a controller)": {
+    "scope": "typescript",
+    "prefix": "be-get",
+    "description": "Endpoint GET with permission (inside a controller)",
+    "body": [
+      "@Get('${1::id}')",
+      "@RequirePermissions(${2:Module}Permissions.${3|READ,CREATE,UPDATE,DELETE|})",
+      "@ApiDataResponse(${4:Item}ResponseDto)",
+      "async ${5:getById}(@Param('id', ParseUUIDPipe) id: string): Promise<$4ResponseDto> {",
+      "  return $4ResponseDto.fromEntity(await this.service.$5(id));",
+      "}"
+    ]
+  },
+  "be-post: Endpoint POST (create) with permission + audit meta (inside a controller)": {
+    "scope": "typescript",
+    "prefix": "be-post",
+    "description": "Endpoint POST (create) with permission + audit meta (inside a controller)",
+    "body": [
+      "@Post(${1})",
+      "@RequirePermissions(${2:Module}Permissions.${3|CREATE,UPDATE,READ,DELETE|})",
+      "@ApiDataResponse(${4:Item}ResponseDto, { status: HttpStatus.CREATED })",
+      "async ${5:create}(",
+      "  @Body() dto: ${6:Create$4Dto},",
+      "  @CurrentUser() actor: AuthenticatedUser,",
+      "  @ReqMeta() meta: RequestMeta,",
+      "): Promise<$4ResponseDto> {",
+      "  return $4ResponseDto.fromEntity(await this.service.$5(dto, actor, meta));",
+      "}"
+    ]
+  },
+  "be-patch: Endpoint PATCH (update) with permission (inside a controller)": {
+    "scope": "typescript",
+    "prefix": "be-patch",
+    "description": "Endpoint PATCH (update) with permission (inside a controller)",
+    "body": [
+      "@Patch(':id')",
+      "@RequirePermissions(${1:Module}Permissions.${2|UPDATE,CREATE,READ,DELETE|})",
+      "@ApiDataResponse(${3:Item}ResponseDto)",
+      "async ${4:update}(",
+      "  @Param('id', ParseUUIDPipe) id: string,",
+      "  @Body() dto: ${5:Update$3Dto},",
+      "  @CurrentUser() actor: AuthenticatedUser,",
+      "  @ReqMeta() meta: RequestMeta,",
+      "): Promise<$3ResponseDto> {",
+      "  return $3ResponseDto.fromEntity(await this.service.$4(id, dto, actor, meta));",
+      "}"
+    ]
+  },
+  "be-delete: Endpoint DELETE (204) with permission (inside a controller)": {
+    "scope": "typescript",
+    "prefix": "be-delete",
+    "description": "Endpoint DELETE (204) with permission (inside a controller)",
+    "body": [
+      "@Delete(':id')",
+      "@RequirePermissions(${1:Module}Permissions.${2|DELETE,UPDATE,CREATE,READ|})",
+      "@HttpCode(HttpStatus.NO_CONTENT)",
+      "@ApiNoContentResponse()",
+      "async ${3:remove}(",
+      "  @Param('id', ParseUUIDPipe) id: string,",
+      "  @CurrentUser() actor: AuthenticatedUser,",
+      "  @ReqMeta() meta: RequestMeta,",
+      "): Promise<void> {",
+      "  await this.service.$3(id, actor, meta);",
+      "}"
+    ]
+  },
+  "be-prop-string: DTO field: required text (trim + length limit)": {
+    "scope": "typescript",
+    "prefix": "be-prop-string",
+    "description": "DTO field: required text (trim + length limit)",
+    "body": [
+      "@ApiProperty({ maxLength: ${2:150} })",
+      "@Transform(trim)",
+      "@IsString(msg('isString'))",
+      "@IsNotEmpty(msg('isNotEmpty'))",
+      "@MaxLength($2, msg('maxLength'))",
+      "${1:name}: string;"
+    ]
+  },
+  "be-prop-optional: DTO field: optional text": {
+    "scope": "typescript",
+    "prefix": "be-prop-optional",
+    "description": "DTO field: optional text",
+    "body": [
+      "@ApiPropertyOptional({ maxLength: ${2:2000} })",
+      "@IsOptional()",
+      "@Transform(trim)",
+      "@IsString(msg('isString'))",
+      "@MaxLength($2, msg('maxLength'))",
+      "${1:description}?: string;"
+    ]
+  },
+  "be-prop-int: DTO field: integer with range": {
+    "scope": "typescript",
+    "prefix": "be-prop-int",
+    "description": "DTO field: integer with range",
+    "body": [
+      "@ApiProperty({ minimum: ${2:0}, maximum: ${3:1000} })",
+      "@Type(() => Number)",
+      "@IsInt(msg('isInt'))",
+      "@Min($2, msg('min'))",
+      "@Max($3, msg('max'))",
+      "${1:quantity}: number;"
+    ]
+  },
+  "be-prop-bool: DTO field: boolean (also accepts \"true\"/\"false\" from a query string)": {
+    "scope": "typescript",
+    "prefix": "be-prop-bool",
+    "description": "DTO field: boolean (also accepts \"true\"/\"false\" from a query string)",
+    "body": [
+      "@ApiProperty({ type: Boolean })",
+      "@Transform(toBoolean)",
+      "@IsBoolean(msg('isBoolean'))",
+      "${1:isActive}: boolean;"
+    ]
+  },
+  "be-prop-uuid: DTO field: id (UUID) of another record": {
+    "scope": "typescript",
+    "prefix": "be-prop-uuid",
+    "description": "DTO field: id (UUID) of another record",
+    "body": [
+      "@ApiProperty({ format: 'uuid' })",
+      "@IsUUID('all', msg('isUUID'))",
+      "${1:projectId}: string;"
+    ]
+  },
+  "be-prop-enum: DTO field: one value of an enum": {
+    "scope": "typescript",
+    "prefix": "be-prop-enum",
+    "description": "DTO field: one value of an enum",
+    "body": [
+      "@ApiProperty({ enum: ${2:Status} })",
+      "@IsEnum($2, msg('isEnum'))",
+      "${1:status}: $2;"
+    ]
+  },
+  "be-prop-email: DTO field: e-mail (trimmed, lowercase)": {
+    "scope": "typescript",
+    "prefix": "be-prop-email",
+    "description": "DTO field: e-mail (trimmed, lowercase)",
+    "body": [
+      "@ApiProperty({ format: 'email', maxLength: 254 })",
+      "@Transform(trimLowercase)",
+      "@IsEmail({}, msg('isEmail'))",
+      "@MaxLength(254, msg('maxLength'))",
+      "${1:email}: string;"
+    ]
+  },
+  "be-col-string: Entity column: text with length (varchar)": {
+    "scope": "typescript",
+    "prefix": "be-col-string",
+    "description": "Entity column: text with length (varchar)",
+    "body": [
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'varchar', length: ${3:150} })",
+      "${1:title}: string;"
+    ]
+  },
+  "be-col-text: Entity column: long text, may be empty": {
+    "scope": "typescript",
+    "prefix": "be-col-text",
+    "description": "Entity column: long text, may be empty",
+    "body": [
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'text', nullable: true })",
+      "${1:notes}: string | null;"
+    ]
+  },
+  "be-col-int: Entity column: integer": {
+    "scope": "typescript",
+    "prefix": "be-col-int",
+    "description": "Entity column: integer",
+    "body": [
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'int', default: ${3:0} })",
+      "${1:quantity}: number;"
+    ]
+  },
+  "be-col-decimal: Entity column: money / decimal (read as string = no rounding)": {
+    "scope": "typescript",
+    "prefix": "be-col-decimal",
+    "description": "Entity column: money / decimal (read as string = no rounding)",
+    "body": [
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'numeric', precision: ${3:18}, scale: ${4:2} })",
+      "${1:amount}: string;"
+    ]
+  },
+  "be-col-bool: Entity column: boolean": {
+    "scope": "typescript",
+    "prefix": "be-col-bool",
+    "description": "Entity column: boolean",
+    "body": [
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'boolean', default: ${3|false,true|} })",
+      "${1:isActive}: boolean;"
+    ]
+  },
+  "be-col-uuid: Entity column: reference (UUID) + index": {
+    "scope": "typescript",
+    "prefix": "be-col-uuid",
+    "description": "Entity column: reference (UUID) + index",
+    "body": [
+      "@Index('IDX_${3:table}_${1/([A-Z])/_${1:/downcase}/g}')",
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'uuid' })",
+      "${1:projectId}: string;"
+    ]
+  },
+  "be-col-date: Entity column: date & time with zone": {
+    "scope": "typescript",
+    "prefix": "be-col-date",
+    "description": "Entity column: date & time with zone",
+    "body": [
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'timestamptz', nullable: true })",
+      "${1:dueAt}: Date | null;"
+    ]
+  },
+  "be-col-enum: Entity column: enum": {
+    "scope": "typescript",
+    "prefix": "be-col-enum",
+    "description": "Entity column: enum",
+    "body": [
+      "@Column({ name: '${1/([A-Z])/_${1:/downcase}/g}', type: 'enum', enum: ${2:Status}, enumName: '${4:status_enum}' })",
+      "${1:status}: $2;"
+    ]
+  },
+  "be-error: One more error in <module>.errors.ts": {
+    "scope": "typescript",
+    "prefix": "be-error",
+    "description": "One more error in <module>.errors.ts",
+    "body": [
+      "${1:conflict}: () =>",
+      "  new AppException({",
+      "    code: '${2:MODULE}_${1/([A-Z])|(.)/${1:+_}${1}${2:/upcase}/g}',",
+      "    status: HttpStatus.${3|CONFLICT,BAD_REQUEST,NOT_FOUND,FORBIDDEN,UNPROCESSABLE_ENTITY|},",
+      "    messageKey: '${4:module}.errors.$1',",
+      "  }),"
+    ]
+  },
+  "be-audit: Write an audit trail entry": {
+    "scope": "typescript",
+    "prefix": "be-audit",
+    "description": "Write an audit trail entry",
+    "body": [
+      "await this.audit.record({",
+      "  action: AuditAction.${1:ACTION_NAME},",
+      "  actorId: actor.id,",
+      "  target: { type: '${2:item}', id: ${3:entity.id} },",
+      "  meta,",
+      "});"
+    ]
+  }
+}

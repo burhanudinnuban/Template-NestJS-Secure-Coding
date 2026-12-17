@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
-import { isDatabaseError, PgErrorCode } from '../../common/database/query.utils.js';
-import { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { normalizeIpNetwork, parseIpNetwork } from '../../common/security/ip-address.util.js';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import { AuditService } from '../audit/audit.service.js';
+import { isDatabaseError, PgErrorCode } from '#common/database/query.utils.js';
+import { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { normalizeIpNetwork, parseIpNetwork } from '#common/security/ip-address.util.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditService } from '#modules/audit/audit.service.js';
 import type { CreateIpWhitelistEntryDto } from './dto/create-ip-whitelist-entry.dto.js';
 import type { QueryIpWhitelistDto } from './dto/query-ip-whitelist.dto.js';
 import type { UpdateIpWhitelistEntryDto } from './dto/update-ip-whitelist-entry.dto.js';

@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { AppException } from '../../common/exceptions/app.exception.js';
+import { AppException } from '#common/exceptions/app.exception.js';
 
 /** All business errors of the users module, in one place. */
 export const UserErrors = {

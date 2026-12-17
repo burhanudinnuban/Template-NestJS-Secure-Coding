@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 
 /** Only accept well-formed incoming request ids (prevents log injection). */
 const REQUEST_ID_PATTERN = /^[A-Za-z0-9_-]{8,64}$/;

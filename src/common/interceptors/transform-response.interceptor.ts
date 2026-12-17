@@ -8,10 +8,10 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 import { map, type Observable } from 'rxjs';
-import { SKIP_RESPONSE_TRANSFORM_KEY } from '../decorators/skip-response-transform.decorator.js';
-import { PaginatedResult } from '../dto/paginated-result.js';
-import { getRequestId } from '../http/request.utils.js';
-import type { ApiSuccessResponse } from '../interfaces/api-response.interface.js';
+import { SKIP_RESPONSE_TRANSFORM_KEY } from '#common/decorators/skip-response-transform.decorator.js';
+import { PaginatedResult } from '#common/dto/paginated-result.js';
+import { getRequestId } from '#common/http/request.utils.js';
+import type { ApiSuccessResponse } from '#common/interfaces/api-response.interface.js';
 
 /**
  * Wraps every successful response in the standard envelope:

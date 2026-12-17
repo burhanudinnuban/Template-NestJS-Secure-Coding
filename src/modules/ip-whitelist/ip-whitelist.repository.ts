@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { type DeepPartial, Repository } from 'typeorm';
-import { escapeLikePattern } from '../../common/database/query.utils.js';
+import { escapeLikePattern } from '#common/database/query.utils.js';
 import type { QueryIpWhitelistDto } from './dto/query-ip-whitelist.dto.js';
 import { IpWhitelistEntry } from './entities/ip-whitelist-entry.entity.js';
 

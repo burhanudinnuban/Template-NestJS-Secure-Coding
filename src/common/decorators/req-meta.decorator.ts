@@ -1,7 +1,7 @@
 import { createParamDecorator, type ExecutionContext } from '@nestjs/common';
 import type { Request } from 'express';
-import { getRequestMeta } from '../http/request.utils.js';
-import type { RequestMeta } from '../interfaces/request-meta.interface.js';
+import { getRequestMeta } from '#common/http/request.utils.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
 
 /**
  * Injects `{ ip, userAgent, requestId }` — used for audit logging.

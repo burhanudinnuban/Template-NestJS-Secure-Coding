@@ -2,8 +2,8 @@ import { type CookieSerializeOptions, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost } from '@nestjs/core';
 import type { Request } from 'express';
-import { getCookie } from '../../../common/http/request.utils.js';
-import type { AppConfig } from '../../../config/configuration.js';
+import { getCookie } from '#common/http/request.utils.js';
+import type { AppConfig } from '#config/configuration.js';
 import { type AuthCookieNames, authCookieNames } from '../auth.constants.js';
 import type { IssuedTokens } from '../interfaces/token-payload.interface.js';
 

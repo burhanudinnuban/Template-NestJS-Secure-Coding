@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEmail, IsNotEmpty, IsString, MaxLength } from 'class-validator';
-import { trimLowercase } from '../../../common/validation/transformers.js';
-import { msg } from '../../../common/validation/validation-message.js';
-import { PASSWORD_MAX_LENGTH } from '../../users/users.constants.js';
+import { trimLowercase } from '#common/validation/transformers.js';
+import { msg } from '#common/validation/validation-message.js';
+import { PASSWORD_MAX_LENGTH } from '#modules/users/users.constants.js';
 
 export class LoginDto {
   @ApiProperty({ example: 'admin@example.com' })

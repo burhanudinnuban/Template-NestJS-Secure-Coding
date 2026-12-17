@@ -4,9 +4,9 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
-import { setupApp } from './bootstrap/setup-app.js';
-import { setupSwagger } from './bootstrap/setup-swagger.js';
-import type { AppConfig } from './config/configuration.js';
+import { setupApp } from '#bootstrap/setup-app.js';
+import { setupSwagger } from '#bootstrap/setup-swagger.js';
+import type { AppConfig } from '#config/configuration.js';
 
 async function bootstrap(): Promise<void> {
   // rawBody: keeps the exact request bytes, needed to verify webhook signatures.

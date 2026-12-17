@@ -1,9 +1,9 @@
 import { Controller, Get } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { Public, ReqMeta } from '../../common/decorators/index.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { ApiDataResponse } from '../../common/swagger/api-response.decorators.js';
+import { Public, ReqMeta } from '#common/decorators/index.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { ApiDataResponse } from '#common/swagger/api-response.decorators.js';
 import { CaptchaChallengeDto } from './captcha.dto.js';
 import { CaptchaService } from './captcha.service.js';
 

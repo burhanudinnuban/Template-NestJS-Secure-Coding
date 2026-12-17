@@ -1,5 +1,5 @@
 import { Column, Entity, Index } from 'typeorm';
-import { AppBaseEntity } from '../../../common/entities/base.entity.js';
+import { AppBaseEntity } from '#common/entities/base.entity.js';
 
 /**
  * An address or network allowed to call the API, managed by administrators at runtime.

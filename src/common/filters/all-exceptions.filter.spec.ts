@@ -3,10 +3,10 @@ import type { ConfigService } from '@nestjs/config';
 import type { HttpAdapterHost } from '@nestjs/core';
 import type { I18nService } from 'nestjs-i18n';
 import { QueryFailedError } from 'typeorm';
-import type { AppConfig } from '../../config/configuration.js';
-import { HttpClientError } from '../../infrastructure/http-client/http-client.types.js';
-import type { ApiErrorResponse } from '../interfaces/api-response.interface.js';
-import { AppException } from '../exceptions/app.exception.js';
+import type { AppConfig } from '#config/configuration.js';
+import { HttpClientError } from '#infrastructure/http-client/http-client.types.js';
+import type { ApiErrorResponse } from '#common/interfaces/api-response.interface.js';
+import { AppException } from '#common/exceptions/app.exception.js';
 import { AllExceptionsFilter } from './all-exceptions.filter.js';
 
 function setup({ isDevelopment = false } = {}) {

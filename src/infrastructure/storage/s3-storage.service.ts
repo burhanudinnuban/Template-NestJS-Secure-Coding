@@ -13,8 +13,8 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { Injectable, Logger, type OnModuleDestroy, type OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { AppConfig } from '../../config/configuration.js';
-import { buildContentDisposition } from '../../common/security/file-name.util.js';
+import type { AppConfig } from '#config/configuration.js';
+import { buildContentDisposition } from '#common/security/file-name.util.js';
 import {
   type PutObjectInput,
   StorageObjectNotFoundError,

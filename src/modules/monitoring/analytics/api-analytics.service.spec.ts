@@ -1,6 +1,6 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Repository } from 'typeorm';
-import type { AppConfig } from '../../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import type { ApiRequestLog } from '../entities/api-request-log.entity.js';
 import type { ApiRequestRecord } from '../monitoring.types.js';
 import { ApiAnalyticsService, pickInterval } from './api-analytics.service.js';

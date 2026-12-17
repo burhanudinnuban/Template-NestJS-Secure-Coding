@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import { AuditEvents, AuditRecordedEvent } from '../audit/audit.events.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditEvents, AuditRecordedEvent } from '#modules/audit/audit.events.js';
 import { CaptchaService } from './captcha.service.js';
 
 /** Counts failed sign-ins per IP: such IPs get harder challenges (see CaptchaService). */

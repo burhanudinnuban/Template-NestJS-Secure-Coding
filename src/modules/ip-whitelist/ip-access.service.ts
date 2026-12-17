@@ -8,9 +8,9 @@ import {
   networkCovers,
   parseIpAddress,
   parseIpNetwork,
-} from '../../common/security/ip-address.util.js';
-import type { AppConfig } from '../../config/configuration.js';
-import { InjectRedis } from '../../infrastructure/redis/redis.constants.js';
+} from '#common/security/ip-address.util.js';
+import type { AppConfig } from '#config/configuration.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
 import type { IpAccessSource } from './dto/ip-whitelist-entry-response.dto.js';
 import { IpWhitelistRepository } from './ip-whitelist.repository.js';
 

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events';
 import type { ConfigService } from '@nestjs/config';
 import type { NextFunction, Request, Response } from 'express';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import type { SecurityDetectorService } from './alerts/security-detector.service.js';
 import type { ApiAnalyticsService } from './analytics/api-analytics.service.js';
 import { UNMATCHED_ROUTE } from './monitoring.types.js';

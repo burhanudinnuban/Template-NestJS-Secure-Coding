@@ -1,16 +1,19 @@
 import { Injectable } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { isDatabaseError, normalizeEmail, PgErrorCode } from '../../common/database/query.utils.js';
-import { PaginatedResult } from '../../common/dto/paginated-result.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { PasswordHasher } from '../../common/security/password-hasher.service.js';
-import { AccessControlService } from '../access-control/access-control.service.js';
-import { assertWithinOwnPrivileges, buildUserAccess } from '../access-control/effective-access.js';
-import type { Role } from '../access-control/entities/role.entity.js';
-import { RolesService } from '../access-control/roles.service.js';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import { AuditService } from '../audit/audit.service.js';
+import { isDatabaseError, normalizeEmail, PgErrorCode } from '#common/database/query.utils.js';
+import { PaginatedResult } from '#common/dto/paginated-result.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { PasswordHasher } from '#common/security/password-hasher.service.js';
+import { AccessControlService } from '#modules/access-control/access-control.service.js';
+import {
+  assertWithinOwnPrivileges,
+  buildUserAccess,
+} from '#modules/access-control/effective-access.js';
+import type { Role } from '#modules/access-control/entities/role.entity.js';
+import { RolesService } from '#modules/access-control/roles.service.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditService } from '#modules/audit/audit.service.js';
 import type { CreateUserDto } from './dto/create-user.dto.js';
 import type { QueryUsersDto } from './dto/query-users.dto.js';
 import type { UpdateProfileDto } from './dto/update-profile.dto.js';

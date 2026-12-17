@@ -57,8 +57,8 @@ const webhookSecretValue = withWebhook ? `, webhookSecret: env.${ENV}_WEBHOOK_SE
 const files = {
   [`${name}.config.ts`]: `import type { ConfigType } from '@nestjs/config';
 import { z } from 'zod';
-import { envFields } from '../../config/env.schema.js';
-import { defineIntegrationConfig, withEnvDefaults } from '../shared/integration-config.js';
+import { envFields } from '#config/env.schema.js';
+import { defineIntegrationConfig, withEnvDefaults } from '#integrations/shared/integration-config.js';
 
 /**
  * Environment variables of the ${title} integration — validated at startup.
@@ -147,8 +147,8 @@ export type ${pascal}WebhookEvent = z.infer<typeof ${camel}WebhookEventSchema>;
     : ''
 }`,
 
-  [`adapters/${name}-http.gateway.ts`]: `import type { HttpClientFactory } from '../../../infrastructure/http-client/http-client.factory.js';
-import type { ResilientHttpClient } from '../../../infrastructure/http-client/resilient-http.client.js';
+  [`adapters/${name}-http.gateway.ts`]: `import type { HttpClientFactory } from '#infrastructure/http-client/http-client.factory.js';
+import type { ResilientHttpClient } from '#infrastructure/http-client/resilient-http.client.js';
 import { ${pascal}Gateway, type ${pascal}Record } from '../${name}.gateway.js';
 import { ${camel}RecordResponseSchema } from '../${name}.schemas.js';
 
@@ -204,9 +204,9 @@ export class ${pascal}MockGateway extends ${pascal}Gateway {
 `,
 
   [`adapters/${name}-http.gateway.spec.ts`]: `import type { LoggerService } from '@nestjs/common';
-import type { HttpClientFactory } from '../../../infrastructure/http-client/http-client.factory.js';
-import type { HttpClientOptions } from '../../../infrastructure/http-client/http-client.types.js';
-import { ResilientHttpClient } from '../../../infrastructure/http-client/resilient-http.client.js';
+import type { HttpClientFactory } from '#infrastructure/http-client/http-client.factory.js';
+import type { HttpClientOptions } from '#infrastructure/http-client/http-client.types.js';
+import { ResilientHttpClient } from '#infrastructure/http-client/resilient-http.client.js';
 import { ${pascal}HttpGateway } from './${name}-http.gateway.js';
 
 const silentLogger: LoggerService = { log: vi.fn(), error: vi.fn(), warn: vi.fn() };
@@ -258,7 +258,7 @@ describe('${pascal}HttpGateway', () => {
 
   [`${name}.module.ts`]: `import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { HttpClientFactory } from '../../infrastructure/http-client/http-client.factory.js';
+import { HttpClientFactory } from '#infrastructure/http-client/http-client.factory.js';
 import { ${pascal}HttpGateway } from './adapters/${name}-http.gateway.js';
 import { ${pascal}MockGateway } from './adapters/${name}-mock.gateway.js';
 import { type ${pascal}Config, ${camel}Config } from './${name}.config.js';
@@ -303,9 +303,9 @@ import type { RawBodyRequest } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { ApiAcceptedResponse } from '@nestjs/swagger';
 import type { Request } from 'express';
-import { WebhookEndpoint } from '../shared/webhooks/webhook-endpoint.decorator.js';
-import { WebhookErrors } from '../shared/webhooks/webhook.errors.js';
-import { WebhookVerifier } from '../shared/webhooks/webhook-verifier.service.js';
+import { WebhookEndpoint } from '#integrations/shared/webhooks/webhook-endpoint.decorator.js';
+import { WebhookErrors } from '#integrations/shared/webhooks/webhook.errors.js';
+import { WebhookVerifier } from '#integrations/shared/webhooks/webhook-verifier.service.js';
 import { type ${pascal}Config, ${camel}Config } from './${name}.config.js';
 import { ${ENV}_EVENTS } from './${name}.events.js';
 import { ${camel}WebhookEventSchema } from './${name}.schemas.js';

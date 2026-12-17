@@ -1,7 +1,7 @@
 import type { EventEmitter2 } from '@nestjs/event-emitter';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import type { AuditService } from '../audit/audit.service.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { AuditService } from '#modules/audit/audit.service.js';
 import type { AccessControlService } from './access-control.service.js';
 import type { Role } from './entities/role.entity.js';
 import {

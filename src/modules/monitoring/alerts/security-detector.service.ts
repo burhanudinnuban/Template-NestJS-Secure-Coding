@@ -1,10 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Redis } from 'ioredis';
-import type { AppConfig } from '../../../config/configuration.js';
-import { InjectRedis } from '../../../infrastructure/redis/redis.constants.js';
-import { AuditAction } from '../../audit/audit-action.enum.js';
-import type { AuditRecordedEvent } from '../../audit/audit.events.js';
+import type { AppConfig } from '#config/configuration.js';
+import { InjectRedis } from '#infrastructure/redis/redis.constants.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import type { AuditRecordedEvent } from '#modules/audit/audit.events.js';
 import type { ApiRequestRecord } from '../monitoring.types.js';
 import {
   DETECTION_RULES,

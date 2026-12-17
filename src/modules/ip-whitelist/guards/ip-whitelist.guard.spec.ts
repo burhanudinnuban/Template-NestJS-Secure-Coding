@@ -1,6 +1,6 @@
 import { type ExecutionContext, Logger } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { SKIP_IP_WHITELIST_KEY } from '../../../common/decorators/skip-ip-whitelist.decorator.js';
+import { SKIP_IP_WHITELIST_KEY } from '#common/decorators/skip-ip-whitelist.decorator.js';
 import type { IpAccessService } from '../ip-access.service.js';
 import { IpWhitelistGuard } from './ip-whitelist.guard.js';
 

@@ -2,7 +2,7 @@ import { VersioningType } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
-import { DEFAULT_API_VERSION } from '../../common/versioning/api-version.js';
+import { DEFAULT_API_VERSION } from '#common/versioning/api-version.js';
 import { normalizeOpenApi, type OpenApiDocument } from './openapi-contract.js';
 
 /**
@@ -32,7 +32,7 @@ export async function generateOpenApiContract(): Promise<OpenApiDocument> {
     }
   }
   try {
-    const { AppModule } = await import('../../app.module.js');
+    const { AppModule } = await import('#app.module.js');
     const app = await NestFactory.create<NestExpressApplication>(AppModule, {
       preview: true,
       logger: false,

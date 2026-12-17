@@ -56,8 +56,8 @@ hanya pemetaan DTO:
 
 ```ts
 import { Version } from '@nestjs/common';
-import { ApiVersion } from '../../common/versioning/api-version.js';
-import { Deprecated } from '../../common/versioning/deprecated.decorator.js';
+import { ApiVersion } from '#common/versioning/api-version.js';
+import { Deprecated } from '#common/versioning/deprecated.decorator.js';
 
 // v1: tetap bekerja persis seperti sebelumnya, hanya diberi tanda "deprecated"
 @Get(':id')

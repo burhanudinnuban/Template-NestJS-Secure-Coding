@@ -12,9 +12,9 @@ import 'reflect-metadata';
 import { existsSync } from 'node:fs';
 import { isStrongPassword } from 'class-validator';
 import { z } from 'zod';
-import { PasswordHasher } from '../../../common/security/password-hasher.service.js';
-import { SystemRoles } from '../../../modules/access-control/system-roles.js';
-import { PASSWORD_POLICY } from '../../../modules/users/users.constants.js';
+import { PasswordHasher } from '#common/security/password-hasher.service.js';
+import { SystemRoles } from '#modules/access-control/system-roles.js';
+import { PASSWORD_POLICY } from '#modules/users/users.constants.js';
 import dataSource from '../data-source.js';
 
 if (existsSync('.env')) {

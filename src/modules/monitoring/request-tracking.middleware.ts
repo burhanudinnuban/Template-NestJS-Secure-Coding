@@ -1,9 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { NextFunction, Request, Response } from 'express';
-import type { AuthenticatedRequest } from '../../common/http/request.utils.js';
-import { getRequestId } from '../../common/http/request.utils.js';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AuthenticatedRequest } from '#common/http/request.utils.js';
+import { getRequestId } from '#common/http/request.utils.js';
+import type { AppConfig } from '#config/configuration.js';
 import { SecurityDetectorService } from './alerts/security-detector.service.js';
 import { ApiAnalyticsService } from './analytics/api-analytics.service.js';
 import { UNMATCHED_ROUTE } from './monitoring.types.js';

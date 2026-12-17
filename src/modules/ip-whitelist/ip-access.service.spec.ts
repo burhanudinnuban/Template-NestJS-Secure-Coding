@@ -1,7 +1,7 @@
 import { Logger } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { Redis } from 'ioredis';
-import type { AppConfig } from '../../config/configuration.js';
+import type { AppConfig } from '#config/configuration.js';
 import { IpAccessService } from './ip-access.service.js';
 import type { IpWhitelistRepository } from './ip-whitelist.repository.js';
 

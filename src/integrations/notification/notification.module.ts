@@ -1,8 +1,8 @@
 import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import type { AppConfig } from '../../config/configuration.js';
-import { HttpClientFactory } from '../../infrastructure/http-client/http-client.factory.js';
+import type { AppConfig } from '#config/configuration.js';
+import { HttpClientFactory } from '#infrastructure/http-client/http-client.factory.js';
 import { LogNotificationChannel } from './adapters/log-notification.channel.js';
 import { WebhookNotificationChannel } from './adapters/webhook-notification.channel.js';
 import { PasswordResetRequestedListener } from './listeners/password-reset-requested.listener.js';

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { User } from '../../users/entities/user.entity.js';
-import { UserResponseDto } from '../../users/dto/user-response.dto.js';
+import type { User } from '#modules/users/entities/user.entity.js';
+import { UserResponseDto } from '#modules/users/dto/user-response.dto.js';
 
 /**
  * The signed-in user plus their effective permissions. The frontend uses `permissions` to

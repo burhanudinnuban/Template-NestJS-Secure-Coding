@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
 import { I18nService } from 'nestjs-i18n';
-import type { AppConfig } from '../../../config/configuration.js';
-import { AuthEvents, PasswordResetRequestedEvent } from '../../../modules/auth/auth.events.js';
+import type { AppConfig } from '#config/configuration.js';
+import { AuthEvents, PasswordResetRequestedEvent } from '#modules/auth/auth.events.js';
 import { NotificationService } from '../notification.service.js';
 
 /**

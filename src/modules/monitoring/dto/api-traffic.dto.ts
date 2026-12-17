@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsISO8601, IsOptional, IsTimeZone } from 'class-validator';
-import { msg } from '../../../common/validation/validation-message.js';
+import { msg } from '#common/validation/validation-message.js';
 import type { ApiTrafficReport } from '../analytics/api-analytics.service.js';
 
 const ISO_DATE_TIME = { strict: true, strictSeparator: true } as const;

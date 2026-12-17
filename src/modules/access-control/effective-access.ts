@@ -1,4 +1,4 @@
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
 import { AccessControlErrors } from './access-control.errors.js';
 import type { Role } from './entities/role.entity.js';
 import {

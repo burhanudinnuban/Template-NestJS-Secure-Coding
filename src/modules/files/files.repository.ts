@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { DeepPartial } from 'typeorm';
 import { Repository } from 'typeorm';
-import { escapeLikePattern } from '../../common/database/query.utils.js';
-import type { PaginationQueryDto } from '../../common/dto/pagination-query.dto.js';
+import { escapeLikePattern } from '#common/database/query.utils.js';
+import type { PaginationQueryDto } from '#common/dto/pagination-query.dto.js';
 import { StoredFile } from './entities/stored-file.entity.js';
 
 @Injectable()

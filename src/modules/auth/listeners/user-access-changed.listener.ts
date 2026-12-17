@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { OnEvent } from '@nestjs/event-emitter';
-import { UserAccessChangedEvent, UserEvents } from '../../users/events/user.events.js';
+import { UserAccessChangedEvent, UserEvents } from '#modules/users/events/user.events.js';
 import { SessionService } from '../services/session.service.js';
 
 /**

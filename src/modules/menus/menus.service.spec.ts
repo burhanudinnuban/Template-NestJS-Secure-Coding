@@ -1,8 +1,8 @@
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import type { CacheService } from '../../infrastructure/redis/cache.service.js';
-import type { RolesService } from '../access-control/roles.service.js';
-import type { AuditService } from '../audit/audit.service.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import type { CacheService } from '#infrastructure/redis/cache.service.js';
+import type { RolesService } from '#modules/access-control/roles.service.js';
+import type { AuditService } from '#modules/audit/audit.service.js';
 import type { Menu } from './entities/menu.entity.js';
 import type { MenusRepository } from './menus.repository.js';
 import { MenusService } from './menus.service.js';

@@ -1,11 +1,11 @@
 import { Catch, HttpStatus, type ValidationError } from '@nestjs/common';
 import type { Request } from 'express';
 import { I18nContext, I18nValidationException, I18nValidationExceptionFilter } from 'nestjs-i18n';
-import { getRequestId, getSafePath } from '../http/request.utils.js';
+import { getRequestId, getSafePath } from '#common/http/request.utils.js';
 import type {
   ApiErrorResponse,
   FieldValidationError,
-} from '../interfaces/api-response.interface.js';
+} from '#common/interfaces/api-response.interface.js';
 
 /**
  * Formats DTO validation errors (from `I18nValidationPipe`) into the standard

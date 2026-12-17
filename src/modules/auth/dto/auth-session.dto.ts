@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import type { UserAccess } from '../../access-control/effective-access.js';
-import type { User } from '../../users/entities/user.entity.js';
+import type { UserAccess } from '#modules/access-control/effective-access.js';
+import type { User } from '#modules/users/entities/user.entity.js';
 import type { IssuedTokens } from '../interfaces/token-payload.interface.js';
 import { CurrentUserDto } from './current-user.dto.js';
 

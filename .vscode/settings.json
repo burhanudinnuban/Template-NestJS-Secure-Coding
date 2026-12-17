@@ -16,6 +16,24 @@
   "typescript.enablePromptUseWorkspaceTsdk": true,
   // ESM (nodenext): relative imports need the .js extension.
   "typescript.preferences.importModuleSpecifierEnding": "js",
+  // Tidy explorer: tests, lock files and configs fold under their main file (click the arrow
+  // to see them). Build output is hidden from the explorer (still on disk).
+  // Moving or renaming a file in the explorer rewrites every import of it.
+  "typescript.updateImportsOnFileMove.enabled": "always",
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.expand": false,
+  "explorer.fileNesting.patterns": {
+    "*.ts": "${capture}.spec.ts, ${capture}.e2e-spec.ts",
+    "package.json": "package-lock.json, .npmrc, .nvmrc",
+    "eslint.config.mjs": ".prettierrc, .prettierignore, .editorconfig",
+    "Dockerfile": ".dockerignore",
+    "README.md": "LICENSE, CHANGELOG.md",
+    "tsconfig.json": "tsconfig.*.json, *.tsbuildinfo, nest-cli.json",
+    "vitest.config.ts": "vitest.config.*.ts",
+    "docker-compose.yml": "docker-compose.*.yml",
+    ".env.example": ".env"
+  },
+  "files.exclude": { "dist": true, "coverage": true },
   "files.eol": "\n",
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,

@@ -4,17 +4,17 @@ import { APP_FILTER, APP_INTERCEPTOR, APP_PIPE } from '@nestjs/core';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { I18nValidationPipe } from 'nestjs-i18n';
-import { AllExceptionsFilter } from '../common/filters/all-exceptions.filter.js';
-import { ValidationExceptionFilter } from '../common/filters/validation-exception.filter.js';
-import { TimeoutInterceptor } from '../common/interceptors/timeout.interceptor.js';
-import { TransformResponseInterceptor } from '../common/interceptors/transform-response.interceptor.js';
-import { DeprecationInterceptor } from '../common/versioning/deprecation.interceptor.js';
-import { SecurityModule } from '../common/security/security.module.js';
-import { AppConfigModule } from '../config/app-config.module.js';
-import type { AppConfig } from '../config/configuration.js';
-import { AppI18nModule } from '../infrastructure/i18n/app-i18n.module.js';
-import { AppLoggerModule } from '../infrastructure/logger/app-logger.module.js';
-import { RedisThrottlerStorage } from '../infrastructure/redis/redis-throttler.storage.js';
+import { AllExceptionsFilter } from '#common/filters/all-exceptions.filter.js';
+import { ValidationExceptionFilter } from '#common/filters/validation-exception.filter.js';
+import { TimeoutInterceptor } from '#common/interceptors/timeout.interceptor.js';
+import { TransformResponseInterceptor } from '#common/interceptors/transform-response.interceptor.js';
+import { DeprecationInterceptor } from '#common/versioning/deprecation.interceptor.js';
+import { SecurityModule } from '#common/security/security.module.js';
+import { AppConfigModule } from '#config/app-config.module.js';
+import type { AppConfig } from '#config/configuration.js';
+import { AppI18nModule } from '#infrastructure/i18n/app-i18n.module.js';
+import { AppLoggerModule } from '#infrastructure/logger/app-logger.module.js';
+import { RedisThrottlerStorage } from '#infrastructure/redis/redis-throttler.storage.js';
 
 /**
  * Cross-cutting concerns applied to EVERY request:

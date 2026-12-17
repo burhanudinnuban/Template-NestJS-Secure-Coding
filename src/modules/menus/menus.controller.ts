@@ -12,14 +12,14 @@ import {
   Query,
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
-import { CurrentUser, Public, ReqMeta } from '../../common/decorators/index.js';
-import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../common/interfaces/request-meta.interface.js';
-import { ApiDataResponse } from '../../common/swagger/api-response.decorators.js';
+import { CurrentUser, Public, ReqMeta } from '#common/decorators/index.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { ApiDataResponse } from '#common/swagger/api-response.decorators.js';
 import {
   Authenticated,
   RequirePermissions,
-} from '../access-control/decorators/access-policy.decorator.js';
+} from '#modules/access-control/decorators/access-policy.decorator.js';
 import { CreateMenuDto } from './dto/create-menu.dto.js';
 import { MenuNodeDto, MenuResponseDto } from './dto/menu-response.dto.js';
 import { QueryMenusDto } from './dto/query-menus.dto.js';

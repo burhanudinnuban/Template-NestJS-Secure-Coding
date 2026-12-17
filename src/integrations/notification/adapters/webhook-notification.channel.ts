@@ -1,6 +1,6 @@
-import { hmacSha256 } from '../../../common/security/crypto.util.js';
-import type { HttpClientFactory } from '../../../infrastructure/http-client/http-client.factory.js';
-import type { ResilientHttpClient } from '../../../infrastructure/http-client/resilient-http.client.js';
+import { hmacSha256 } from '#common/security/crypto.util.js';
+import type { HttpClientFactory } from '#infrastructure/http-client/http-client.factory.js';
+import type { ResilientHttpClient } from '#infrastructure/http-client/resilient-http.client.js';
 import { type DeliveryContext, NotificationChannel } from '../notification-channel.js';
 import type { NotificationMessage } from '../notification.types.js';
 

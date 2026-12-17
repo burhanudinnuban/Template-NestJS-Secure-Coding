@@ -1,5 +1,5 @@
 import type { Redis } from 'ioredis';
-import { sha256 } from '../../../common/security/crypto.util.js';
+import { sha256 } from '#common/security/crypto.util.js';
 import { MFA_CHALLENGE_TTL_SECONDS, MfaChallengeService } from './mfa-challenge.service.js';
 
 function setup() {

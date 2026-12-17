@@ -1,6 +1,6 @@
 import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
-import { SoftDeletableEntity } from '../../../common/entities/base.entity.js';
-import { User } from '../../users/entities/user.entity.js';
+import { SoftDeletableEntity } from '#common/entities/base.entity.js';
+import { User } from '#modules/users/entities/user.entity.js';
 
 /** Metadata of a file stored in MinIO. The binary content lives in object storage. */
 @Entity({ name: 'files' })

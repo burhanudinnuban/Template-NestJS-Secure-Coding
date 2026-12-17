@@ -1,4 +1,4 @@
-import type { PaginationMeta } from '../interfaces/api-response.interface.js';
+import type { PaginationMeta } from '#common/interfaces/api-response.interface.js';
 
 /**
  * Return this from a controller for list endpoints. The response interceptor turns it into:

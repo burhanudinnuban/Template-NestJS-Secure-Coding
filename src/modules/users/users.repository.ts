@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import type { DeepPartial } from 'typeorm';
 import { Repository } from 'typeorm';
-import { escapeLikePattern } from '../../common/database/query.utils.js';
+import { escapeLikePattern } from '#common/database/query.utils.js';
 import type { QueryUsersDto } from './dto/query-users.dto.js';
 import { User } from './entities/user.entity.js';
 

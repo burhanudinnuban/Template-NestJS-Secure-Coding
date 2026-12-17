@@ -1,7 +1,7 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
-import { msg } from '../validation/validation-message.js';
+import { msg } from '#common/validation/validation-message.js';
 
 export const MAX_PAGE_SIZE = 100;
 

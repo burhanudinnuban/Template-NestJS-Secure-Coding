@@ -1,9 +1,9 @@
 import type { ConfigService } from '@nestjs/config';
 import type { Redis } from 'ioredis';
-import type { AppConfig } from '../../../config/configuration.js';
-import { AuditAction } from '../../audit/audit-action.enum.js';
-import { AuditRecordedEvent } from '../../audit/audit.events.js';
-import type { AuditEntry } from '../../audit/audit.service.js';
+import type { AppConfig } from '#config/configuration.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditRecordedEvent } from '#modules/audit/audit.events.js';
+import type { AuditEntry } from '#modules/audit/audit.service.js';
 import type { ApiRequestRecord } from '../monitoring.types.js';
 import { DETECTION_RULES, EVENT_RULE_COOLDOWN_SECONDS } from './detection-rules.js';
 import type { SecurityAlertsService } from './security-alerts.service.js';

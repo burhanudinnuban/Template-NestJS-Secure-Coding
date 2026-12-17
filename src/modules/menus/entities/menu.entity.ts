@@ -8,8 +8,8 @@ import {
   ManyToMany,
   ManyToOne,
 } from 'typeorm';
-import { AppBaseEntity } from '../../../common/entities/base.entity.js';
-import { Role } from '../../access-control/entities/role.entity.js';
+import { AppBaseEntity } from '#common/entities/base.entity.js';
+import { Role } from '#modules/access-control/entities/role.entity.js';
 import type { MenuArea, MenuLabels } from '../menu.constants.js';
 
 /**

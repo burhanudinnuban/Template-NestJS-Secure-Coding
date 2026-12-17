@@ -1,11 +1,11 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiCookieAuth, ApiNoContentResponse, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { CurrentUser, ReqMeta } from '../../../common/decorators/index.js';
-import type { AuthenticatedUser } from '../../../common/interfaces/authenticated-user.interface.js';
-import type { RequestMeta } from '../../../common/interfaces/request-meta.interface.js';
-import { ApiDataResponse } from '../../../common/swagger/api-response.decorators.js';
-import { Authenticated } from '../../access-control/decorators/access-policy.decorator.js';
+import { CurrentUser, ReqMeta } from '#common/decorators/index.js';
+import type { AuthenticatedUser } from '#common/interfaces/authenticated-user.interface.js';
+import type { RequestMeta } from '#common/interfaces/request-meta.interface.js';
+import { ApiDataResponse } from '#common/swagger/api-response.decorators.js';
+import { Authenticated } from '#modules/access-control/decorators/access-policy.decorator.js';
 import { AuthService } from '../auth.service.js';
 import { ConfirmMfaDto, MfaSetupDto, MfaStatusDto, RecoveryCodesDto } from '../dto/mfa.dto.js';
 import { AuthCookieService } from '../services/auth-cookie.service.js';

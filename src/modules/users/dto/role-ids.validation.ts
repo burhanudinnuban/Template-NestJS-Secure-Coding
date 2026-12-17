@@ -1,6 +1,6 @@
 import { applyDecorators } from '@nestjs/common';
 import { ArrayMaxSize, ArrayMinSize, ArrayUnique, IsArray, IsUUID } from 'class-validator';
-import { msg } from '../../../common/validation/validation-message.js';
+import { msg } from '#common/validation/validation-message.js';
 
 /** Maximum number of roles per user (keeps permission checks and the UI simple). */
 export const MAX_ROLES_PER_USER = 10;

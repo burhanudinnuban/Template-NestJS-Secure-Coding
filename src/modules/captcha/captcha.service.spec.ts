@@ -1,9 +1,9 @@
 import type { ExecutionContext } from '@nestjs/common';
 import type { ConfigService } from '@nestjs/config';
 import type { Redis } from 'ioredis';
-import type { AppConfig } from '../../config/configuration.js';
-import { AuditAction } from '../audit/audit-action.enum.js';
-import { AuditRecordedEvent } from '../audit/audit.events.js';
+import type { AppConfig } from '#config/configuration.js';
+import { AuditAction } from '#modules/audit/audit-action.enum.js';
+import { AuditRecordedEvent } from '#modules/audit/audit.events.js';
 import { formatSolution, solveChallenge } from './captcha.crypto.js';
 import { CaptchaGuard } from './captcha.guard.js';
 import {

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { RoleSummaryDto } from '../../access-control/dto/role-response.dto.js';
+import { RoleSummaryDto } from '#modules/access-control/dto/role-response.dto.js';
 import type { Menu } from '../entities/menu.entity.js';
 import { MENU_AREAS, type MenuArea } from '../menu.constants.js';
 import type { MenuNode } from '../menu-tree.js';

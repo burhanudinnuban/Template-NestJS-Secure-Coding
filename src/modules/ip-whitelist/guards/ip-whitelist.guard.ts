@@ -1,8 +1,8 @@
 import { type CanActivate, type ExecutionContext, Injectable, Logger } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
-import { SKIP_IP_WHITELIST_KEY } from '../../../common/decorators/skip-ip-whitelist.decorator.js';
-import { getRequestId, getSafePath } from '../../../common/http/request.utils.js';
+import { SKIP_IP_WHITELIST_KEY } from '#common/decorators/skip-ip-whitelist.decorator.js';
+import { getRequestId, getSafePath } from '#common/http/request.utils.js';
 import { IpAccessService } from '../ip-access.service.js';
 import { IpWhitelistErrors } from '../ip-whitelist.errors.js';
 

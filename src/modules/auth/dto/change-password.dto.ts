@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsNotEmpty, IsString, IsStrongPassword, MaxLength } from 'class-validator';
-import { msg } from '../../../common/validation/validation-message.js';
-import { PASSWORD_MAX_LENGTH, PASSWORD_POLICY } from '../../users/users.constants.js';
+import { msg } from '#common/validation/validation-message.js';
+import { PASSWORD_MAX_LENGTH, PASSWORD_POLICY } from '#modules/users/users.constants.js';
 
 export class ChangePasswordDto {
   @ApiProperty({ format: 'password' })

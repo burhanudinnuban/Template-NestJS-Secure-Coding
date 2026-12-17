@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString, Matches, MaxLength } from 'class-validator';
-import { trim } from '../../../common/validation/transformers.js';
-import { msg } from '../../../common/validation/validation-message.js';
-import { PASSWORD_MAX_LENGTH } from '../../users/users.constants.js';
+import { trim } from '#common/validation/transformers.js';
+import { msg } from '#common/validation/validation-message.js';
+import { PASSWORD_MAX_LENGTH } from '#modules/users/users.constants.js';
 
 /** 6-digit TOTP code or a recovery code (`ABCDE-FGHIJ`); spaces are allowed. */
 const MFA_CODE_PATTERN = /^[0-9A-Za-z -]{6,20}$/;

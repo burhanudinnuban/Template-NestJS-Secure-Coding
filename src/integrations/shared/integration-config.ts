@@ -1,6 +1,6 @@
 import { registerAs } from '@nestjs/config';
 import type { z } from 'zod';
-import { parseEnv } from '../../config/env.schema.js';
+import { parseEnv } from '#config/env.schema.js';
 
 /**
  * Declares the configuration of ONE integration, next to its code — no central file to edit.

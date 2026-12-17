@@ -1,5 +1,5 @@
-import en from '../../i18n/en/permissions.json' with { type: 'json' };
-import id from '../../i18n/id/permissions.json' with { type: 'json' };
+import en from '#i18n/en/permissions.json' with { type: 'json' };
+import id from '#i18n/id/permissions.json' with { type: 'json' };
 import {
   ALL_PERMISSIONS,
   isPermission,
