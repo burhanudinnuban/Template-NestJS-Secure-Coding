@@ -121,14 +121,18 @@ describe('ApiAnalyticsService', () => {
   it('purges expired records in batches', async () => {
     const { service, repository } = setup({ retentionDays: 7 });
     repository.query.mockResolvedValueOnce([[], 5_000]).mockResolvedValueOnce([[], 12]);
+    const retentionMs = 7 * 24 * 3600 * 1000;
     const before = Date.now();
 
     await expect(service.purgeExpired()).resolves.toBe(5_012);
+    const after = Date.now();
 
     expect(repository.query).toHaveBeenCalledTimes(2);
     const [sql, [cutoff, limit]] = repository.query.mock.calls[0] as [string, [Date, number]];
     expect(sql).toContain('DELETE FROM "api_request_logs"');
     expect(limit).toBe(5_000);
-    expect(before - cutoff.getTime()).toBeGreaterThanOrEqual(7 * 24 * 3600 * 1000);
+    // The cutoff is "now minus the retention", taken while purgeExpired ran.
+    expect(cutoff.getTime()).toBeGreaterThanOrEqual(before - retentionMs);
+    expect(cutoff.getTime()).toBeLessThanOrEqual(after - retentionMs);
   });
 });

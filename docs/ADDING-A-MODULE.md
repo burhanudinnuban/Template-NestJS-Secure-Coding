@@ -39,7 +39,7 @@ Langkah setelahnya:
 5. Sesuaikan permission di controller dan tambahkan cek kepemilikan data jika perlu.
 6. Tambah unit test untuk aturan bisnis baru → `npm test`.
 7. Cek di Swagger: http://localhost:4000/api/docs
-8. Login sebagai admin di frontend:
+8. Login sebagai superadmin di frontend:
    - **Role** → centang permission `work-orders.*` untuk role yang membutuhkan (atau buat role baru).
    - **Menu** → tambah menu dashboard dengan path `/work-orders` dan *permission wajib* `work-orders.read`.
 
@@ -100,12 +100,16 @@ callback(...) {}
 ```
 
 Permission **tidak pernah** dicek dengan nama role (`if (role === 'admin')`), karena role bisa
-dibuat dan diubah admin kapan saja. Selalu cek permission.
+dibuat dan diubah superadmin kapan saja. Selalu cek permission.
 
 ## Permission baru di modul yang sudah ada
 
 1. Tambah konstanta di `<modul>.permissions.ts` (format `<grup>.<aksi>`, kebab-case).
 2. Tambah label di `src/i18n/{id,en}/permissions.json`.
-3. Pakai di controller/service. Role `admin` otomatis memilikinya; role lain diatur dari halaman **Role**.
+3. Pakai di controller/service. Role `superadmin` otomatis memilikinya; role lain (termasuk `admin`)
+   diberi oleh superadmin dari halaman **Role**.
+4. Kalau endpoint-nya mengubah **konfigurasi sistem** (keamanan, database, koneksi/API), tambahkan
+   permission-nya ke `SUPERADMIN_ONLY_PERMISSIONS` di `permission-catalog.ts` agar tidak bisa diberikan
+   ke role lain. Permission untuk flow aplikasi biasa **jangan** dimasukkan ke sana.
 
 Permission yang dihapus dari kode otomatis diabaikan walaupun masih tersimpan di role.

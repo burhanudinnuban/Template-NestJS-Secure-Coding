@@ -3,13 +3,22 @@ import { Redis } from 'ioredis';
 import { sha256 } from '../../common/security/crypto.util.js';
 import { InjectRedis } from '../../infrastructure/redis/redis.constants.js';
 import { buildUserAccess, enforceMfaEnrollment, type UserAccess } from './effective-access.js';
-import { ALL_PERMISSIONS, isPermission } from './permission-catalog.js';
+import {
+  ALL_PERMISSIONS,
+  isPermission,
+  SUPERADMIN_ONLY_PERMISSIONS,
+} from './permission-catalog.js';
 import { RolesRepository } from './roles.repository.js';
 
 const VERSION_KEY = 'rbac:version';
 const CACHE_TTL_SECONDS = 600;
-/** Changes whenever a release adds/removes permissions, so old cache entries are ignored. */
-const CATALOG_FINGERPRINT = sha256(ALL_PERMISSIONS.join(',')).slice(0, 12);
+/**
+ * Changes whenever a release adds/removes permissions or changes which ones are
+ * superadmin-only, so cache entries computed under the old rules are ignored.
+ */
+const CATALOG_FINGERPRINT = sha256(
+  `${ALL_PERMISSIONS.join(',')}|${SUPERADMIN_ONLY_PERMISSIONS.join(',')}`,
+).slice(0, 12);
 
 interface CachedAccess {
   version: string;

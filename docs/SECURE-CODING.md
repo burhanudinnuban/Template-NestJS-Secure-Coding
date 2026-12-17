@@ -109,6 +109,10 @@ CWE Top 25, dan ISO 27001 ada di [SECURITY-COMPLIANCE.md](SECURITY-COMPLIANCE.md
 - [ ] Data milik user dicek kepemilikannya (anti IDOR)
 - [ ] Response memakai Response DTO, tidak membocorkan field internal
 - [ ] Operasi sensitif tercatat di audit log
+- [ ] Aksi audit baru ditambahkan ke `AuditAction` (dan ke daftar filter frontend); perubahan hak akses dipertimbangkan untuk aturan `admin.sensitive-change`
+- [ ] Endpoint publik yang bisa diotomasi (login, registrasi, formulir) memakai `@RequireCaptcha()` selain rate limit
+- [ ] Upload file hanya lewat `FilesService` (validasi tipe + scan antivirus); tidak ada jalur simpan file yang melewati scan
+- [ ] Tidak ada query yang mengubah/menghapus `audit_logs` (tabel append-only)
 - [ ] Tidak ada secret/PII di kode, log, atau pesan error
 - [ ] Teks untuk user memakai i18n (id & en)
 - [ ] Ada unit test untuk aturan bisnis & aturan keamanan yang baru

@@ -1,7 +1,12 @@
 import type { AuthenticatedUser } from '../../common/interfaces/authenticated-user.interface.js';
 import { AccessControlErrors } from './access-control.errors.js';
 import type { Role } from './entities/role.entity.js';
-import { ALL_PERMISSIONS, isPermission, type Permission } from './permission-catalog.js';
+import {
+  ALL_PERMISSIONS,
+  isPermission,
+  isSuperadminOnly,
+  type Permission,
+} from './permission-catalog.js';
 import { SystemRoles } from './system-roles.js';
 
 /** What a user may do: their role codes and the union of the roles' permissions. */
@@ -14,19 +19,28 @@ export interface UserAccess {
   mfaEnrollmentRequired: boolean;
 }
 
-type RoleLike = Pick<Role, 'code' | 'permissions'> & Partial<Pick<Role, 'mfaRequired'>>;
+type RoleLike = Pick<Role, 'code' | 'isSystem' | 'permissions'> &
+  Partial<Pick<Role, 'mfaRequired'>>;
 
-/** The `admin` system role always has every permission (see `system-roles.ts`). */
-export function grantsAllPermissions(role: Pick<Role, 'code'>): boolean {
-  return role.code === SystemRoles.ADMIN;
+/**
+ * The `superadmin` system role always has every permission (see `system-roles.ts`).
+ * `isSystem` is checked too, so a custom role can never become all-powerful by its code.
+ */
+export function grantsAllPermissions(role: Pick<Role, 'code' | 'isSystem'>): boolean {
+  return role.isSystem && role.code === SystemRoles.SUPERADMIN;
 }
 
-/** Permissions a role really grants: unknown (removed) codes are dropped. */
+/**
+ * Permissions a role really grants. For every role except superadmin, unknown (removed) codes
+ * AND superadmin-only codes are dropped — defense in depth if one was stored anyway.
+ */
 export function effectivePermissionsOf(role: RoleLike): Permission[] {
   if (grantsAllPermissions(role)) {
     return [...ALL_PERMISSIONS];
   }
-  return role.permissions.filter(isPermission);
+  return role.permissions.filter(
+    (code): code is Permission => isPermission(code) && !isSuperadminOnly(code),
+  );
 }
 
 export function buildUserAccess(roles: readonly RoleLike[]): UserAccess {

@@ -13,7 +13,8 @@ layanan backend baru agar keamanan, struktur, dan cara kerja tim seragam sejak h
 | Dokumentasi API | Swagger/OpenAPI — **hanya development** |
 | Logging | Pino (JSON terstruktur, redaksi data sensitif, `x-request-id`) |
 | Test | Vitest (unit) + Supertest (e2e) |
-| Otorisasi | RBAC berbasis permission: role & menu diatur admin dari aplikasi, role kustom didukung |
+| Otorisasi | RBAC berbasis permission: `superadmin` (konfigurasi sistem) dan `admin` (flow aplikasi), role kustom didukung |
+| Keamanan lanjutan | MFA TOTP, audit trail tersegel (append-only), analitik API, detektor peringatan, antivirus ClamAV, CAPTCHA proof-of-work — lihat [docs/SECURITY-FEATURES.md](docs/SECURITY-FEATURES.md) |
 
 ## Mulai cepat
 
@@ -24,13 +25,15 @@ cp .env.example .env          # lalu ganti semua nilai "change-me"
 docker compose up -d          # PostgreSQL, Redis, MinIO
 npm install
 npm run migration:run         # buat tabel
-npm run seed                  # buat akun admin pertama (SEED_ADMIN_*), ber-role `admin`
+npm run seed                  # buat akun pertama (SEED_ADMIN_*), ber-role `superadmin`
 npm run start:dev             # http://localhost:4000/api
 ```
 
 - Swagger UI: <http://localhost:4000/api/docs> (jika `SWAGGER_ENABLED=true` dan bukan production)
 - Health check: `GET /api/health/live` dan `GET /api/health/ready`
 - MinIO console: <http://localhost:9001>
+- Antivirus (opsional di development): `docker compose --profile scan up -d clamav` lalu
+  `MALWARE_SCAN_ENABLED=true` di `.env`. Di production scan **aktif otomatis**.
 
 > Port bentrok dengan layanan lain? Ubah `DB_PORT`, `REDIS_PORT`, `STORAGE_PORT`,
 > `MINIO_CONSOLE_PORT` (dan `STORAGE_ENDPOINT`) di `.env` — `docker-compose.yml` ikut menyesuaikan.
@@ -50,10 +53,11 @@ npm run start:dev             # http://localhost:4000/api
 | `npm run generate:module -- <nama>` | **Membuat modul baru** sesuai standar (lihat [docs/ADDING-A-MODULE.md](docs/ADDING-A-MODULE.md)) |
 | `npm run generate:integration -- <nama> [--webhook]` | **Membuat integrasi pihak ketiga** (port/adapter, config, webhook) — lihat [docs/THIRD-PARTY-INTEGRATION.md](docs/THIRD-PARTY-INTEGRATION.md) |
 | `npm run migration:generate -- <Nama>` | Membuat migration dari perubahan entity |
+| `npm run migration:create -- <Nama>` | Membuat migration kosong untuk ditulis manual (mis. backfill data). Migration ini **menolak dijalankan** sampai `up()` dan `down()` diisi |
 | `npm run migration:run` / `migration:revert` | Menjalankan / membatalkan migration |
 | `npm run migration:check` | Menolak migration yang mematahkan versi yang sedang berjalan (DROP, RENAME, …) |
 | `npm run api:contract` / `api:contract:update` | Cek breaking change API / perbarui `api-contract/openapi.json` |
-| `npm run seed` | Membuat admin pertama |
+| `npm run seed` | Membuat akun superadmin pertama |
 | `npm run audit:deps` | Cek kerentanan dependency (HIGH/CRITICAL) |
 
 ## Editor: cek otomatis & format saat simpan
@@ -145,7 +149,7 @@ Langkah setelahnya:
    `npm run migration:run`.
 3. Lengkapi pesan di `src/i18n/{id,en}/work-orders.json`.
 4. `npm test`, lalu coba endpoint-nya di Swagger: <http://localhost:4000/api/docs>.
-5. Login sebagai admin di frontend → halaman **Peran & Hak Akses** → centang `work-orders.*` untuk
+5. Login sebagai superadmin di frontend → halaman **Peran & Hak Akses** → centang `work-orders.*` untuk
    peran yang membutuhkan (tanpa deploy ulang).
 6. Buat tampilannya di frontend: `npm run generate:feature -- work-orders`
    (lihat [README frontend](../frontend/README.md#memanggil-api-baru-dari-frontend)).
@@ -241,7 +245,7 @@ alreadyApproved: () =>
 
 - [ ] Punya kebijakan akses: `@RequirePermissions(...)`, `@RequireAnyPermission(...)`,
       `@Authenticated()`, atau `@Public()` + komentar alasannya. Endpoint tanpa decorator **otomatis ditolak (403)**.
-- [ ] Cek **permission**, bukan nama peran (`role === 'admin'`) — peran bisa diubah admin kapan saja.
+- [ ] Cek **permission**, bukan nama peran (`role === 'admin'`) — peran bisa diubah superadmin kapan saja.
 - [ ] Semua input lewat DTO bervalidasi; ID di path memakai `ParseUUIDPipe`.
 - [ ] Respons lewat Response DTO (`fromEntity`) — jangan mengembalikan entity mentah.
 - [ ] Query database ber-parameter (`:nama`), tidak pernah merangkai string SQL.
@@ -309,6 +313,12 @@ Bahasa dipilih dari `?lang=en`, header `x-lang`, lalu `Accept-Language` (default
 | `POST /auth/change-password` | login | ganti password (semua sesi lain dicabut) |
 | `GET /auth/sessions` · `DELETE /auth/sessions/:id` · `POST /auth/logout-all` | login | kelola sesi aktif |
 | `POST /auth/forgot-password` · `POST /auth/reset-password` | publik | lupa password (selalu 202) & reset dengan token |
+| `GET /captcha` | publik | soal CAPTCHA proof-of-work; solusinya dikirim di header `X-Captcha` ke login & lupa password |
+| `POST /auth/login/mfa` · `GET /auth/mfa` · `POST /auth/mfa/{setup,enable,disable,recovery-codes}` | publik / login | langkah kedua login, kelola MFA (TOTP) sendiri |
+| `POST /users/:id/mfa/reset` | `users.update` | reset MFA user yang kehilangan perangkat |
+| `GET /audit-logs` · `/audit-logs/export` · `/audit-logs/integrity` | `audit.read` | audit trail, ekspor CSV, cek integritas rantai HMAC |
+| `GET /analytics/api-traffic` | `analytics.read` | statistik pemakaian API |
+| `GET /security-alerts` · `/security-alerts/summary` · `PATCH /security-alerts/:id` | `security-alerts.read` / `.manage` | peringatan keamanan & penanganannya |
 | `GET /menus/public` | publik | menu website publik |
 | `GET /menus/navigation` | login | menu dashboard yang sudah difilter sesuai role & permission user |
 | `GET/POST/PATCH/DELETE /menus` | `menus.read` / `menus.manage` | kelola menu |
@@ -323,6 +333,7 @@ Semua path diawali `/api/v1`. Detail request/response ada di Swagger.
 
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): arsitektur, alur request, konvensi
 - [SECURE-CODING.md](docs/SECURE-CODING.md): **standar secure coding**, pemetaan OWASP Top 10, checklist review
+- [SECURITY-FEATURES.md](docs/SECURITY-FEATURES.md): MFA, audit trail, analitik API, detektor peringatan, antivirus, CAPTCHA — cara kerja, konfigurasi, checklist go-live
 - [SECURITY-COMPLIANCE.md](docs/SECURITY-COMPLIANCE.md): pemetaan ISO 27001:2022, OWASP Top 10:2025, OWASP API Top 10, CWE Top 25, proses CVE, dan gap
 - [API-VERSIONING.md](docs/API-VERSIONING.md): versioning API, perubahan kolom tanpa downtime, urutan deploy
 - [IP-WHITELIST.md](docs/IP-WHITELIST.md): allow-list IP API (master `.env` + database)
@@ -342,6 +353,15 @@ Wajib di production (aplikasi **menolak start** jika dilanggar):
 - semua secret unik dari secret manager — nilai contoh seperti `change-me` atau `minioadmin` ditolak
 - `OUTBOUND_ALLOWED_HOSTS` diisi sebelum integrasi apa pun memanggil pihak ketiga (dan hanya HTTPS)
 - `IP_WHITELIST_MASTER` diisi (IP server frontend/BFF + jaringan admin) selama `IP_WHITELIST_ENABLED=true`
+- `MFA_ENCRYPTION_KEY` dan `AUDIT_INTEGRITY_KEY` diisi, unik, dan berbeda dari secret JWT — isi **sebelum**
+  dipakai dan jangan diganti (MFA terdaftar / segel audit lama tidak bisa diverifikasi lagi)
+- `DB_SSL=true` (sertifikat selalu diverifikasi; CA privat lewat `NODE_EXTRA_CA_CERTS`), kecuali database
+  di loopback/unix socket
+
+Scan antivirus aktif otomatis di production dan bersifat *fail closed*: jalankan ClamAV di jaringan
+internal (`CLAMAV_HOST`/`CLAMAV_PORT`), kalau tidak semua upload ditolak 503. Role `superadmin` dan `admin`
+wajib MFA: setelah deploy pertama, setiap akun tersebut harus mendaftarkan authenticator sebelum bisa memakai
+fitur apa pun.
 
 Juga wajib: `APP_TRUST_PROXY` diisi alamat **pemanggil langsung API** — biasanya BFF frontend (Next.js)
 yang meneruskan satu IP klien yang sudah disaring. Jika salah, semua user terlihat berasal dari satu IP
@@ -349,7 +369,7 @@ yang meneruskan satu IP klien yang sudah disaring. Jika salah, semua user terlih
 
 Disarankan: `DB_MIGRATIONS_RUN=false` + migration sebagai langkah pipeline, dengan urutan
 **migration → backend → frontend** ([API-VERSIONING.md](docs/API-VERSIONING.md#6-urutan-deploy-production)),
-serta `DB_SSL=true` jika database berada di host lain.
+serta checklist go-live di [docs/SECURITY-FEATURES.md](docs/SECURITY-FEATURES.md#8-checklist-go-live).
 
 `CORS_ORIGINS` **wajib** berisi origin publik frontend (mis. `https://app.waskita.co.id`). Nilai ini juga
 dipakai sebagai *trusted origin* proteksi CSRF: request yang mengubah data dari origin lain ditolak (403).

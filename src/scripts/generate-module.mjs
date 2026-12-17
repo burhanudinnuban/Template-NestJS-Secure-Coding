@@ -344,7 +344,7 @@ import { ${n.pascalPlural}Service } from './${n.kebabPlural}.service.js';
 
 /**
  * Every route declares the permission it needs (deny by default).
- * Administrators decide which roles get these permissions in the Roles page.
+ * A superadmin decides which roles get these permissions in the Roles page.
  */
 @ApiTags('${n.title}')
 @ApiCookieAuth()

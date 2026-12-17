@@ -1,10 +1,12 @@
 /**
- * Seeds the first administrator account (with the `admin` role).
+ * Seeds the first account, with the `superadmin` role (every permission, including system
+ * configuration). Use it to create the `admin` accounts that run the application flow.
  *
  *   npm run seed
  *
  * Reads SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD from the environment. The password must
- * satisfy the password policy. Change it right after the first login.
+ * satisfy the password policy. Change it right after the first login; two-factor
+ * authentication must be set up before the account gets any permission.
  */
 import 'reflect-metadata';
 import { existsSync } from 'node:fs';
@@ -44,17 +46,19 @@ async function seed(): Promise<void> {
       [email],
     );
     if (existing.length > 0) {
-      process.stdout.write(`Admin ${email} already exists — skipping.\n`);
+      process.stdout.write(`User ${email} already exists — skipping.\n`);
       return;
     }
 
-    const adminRole: { id: string }[] = await dataSource.query(
-      'SELECT id FROM roles WHERE code = $1',
-      [SystemRoles.ADMIN],
+    const superadminRole: { id: string }[] = await dataSource.query(
+      'SELECT id FROM roles WHERE code = $1 AND is_system = true',
+      [SystemRoles.SUPERADMIN],
     );
-    const adminRoleId = adminRole[0]?.id;
-    if (!adminRoleId) {
-      throw new Error('Role "admin" not found — run the migrations first (npm run migration:run)');
+    const superadminRoleId = superadminRole[0]?.id;
+    if (!superadminRoleId) {
+      throw new Error(
+        `Role "${SystemRoles.SUPERADMIN}" not found — run the migrations first (npm run migration:run)`,
+      );
     }
 
     const passwordHash = await new PasswordHasher().hash(seedEnv.SEED_ADMIN_PASSWORD);
@@ -66,10 +70,10 @@ async function seed(): Promise<void> {
       );
       await manager.query('INSERT INTO user_roles (user_id, role_id) VALUES ($1, $2)', [
         inserted[0]?.id,
-        adminRoleId,
+        superadminRoleId,
       ]);
     });
-    process.stdout.write(`Admin ${email} created.\n`);
+    process.stdout.write(`Superadmin ${email} created.\n`);
   } finally {
     await dataSource.destroy();
   }

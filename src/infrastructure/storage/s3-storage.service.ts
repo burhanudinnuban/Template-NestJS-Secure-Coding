@@ -39,12 +39,15 @@ export class S3StorageService extends StorageService implements OnModuleInit, On
   private readonly client: S3Client;
   private readonly bucket: string;
   private readonly autoCreateBucket: boolean;
+  /** Endpoint without credentials or path — safe to put in log and error messages. */
+  private readonly endpointOrigin: string;
 
   constructor(config: ConfigService<AppConfig, true>) {
     super();
     const storage = config.get('storage', { infer: true });
     this.bucket = storage.bucket;
     this.autoCreateBucket = storage.autoCreateBucket;
+    this.endpointOrigin = new URL(storage.endpoint).origin;
     this.client = new S3Client({
       endpoint: storage.endpoint,
       region: storage.region,
@@ -133,10 +136,34 @@ export class S3StorageService extends StorageService implements OnModuleInit, On
         error instanceof NotFound ||
         (error instanceof S3ServiceException && error.$metadata.httpStatusCode === 404);
       if (!isMissing) {
-        throw error;
+        throw new Error(this.describeStartupFailure(error), { cause: error });
       }
       await this.client.send(new CreateBucketCommand({ Bucket: this.bucket }));
       this.logger.log(`Created storage bucket "${this.bucket}"`);
     }
+  }
+
+  /**
+   * Turns an opaque SDK error (a HEAD request has no body, so S3 reports e.g. "UnknownError")
+   * into an actionable startup message. Never includes the credentials.
+   */
+  private describeStartupFailure(error: unknown): string {
+    const where = `Object storage at ${this.endpointOrigin} (bucket "${this.bucket}")`;
+    const status = error instanceof S3ServiceException ? error.$metadata.httpStatusCode : undefined;
+    if (status === 401 || status === 403) {
+      return (
+        `${where} rejected the credentials (HTTP ${status}). Check STORAGE_ACCESS_KEY / ` +
+        "STORAGE_SECRET_KEY, and that STORAGE_ENDPOINT points at THIS project's storage — " +
+        'another MinIO may be using the port (docker ps).'
+      );
+    }
+    if (status !== undefined) {
+      return `${where} answered HTTP ${status} to the bucket check.`;
+    }
+    const reason = error instanceof Error ? error.message : String(error);
+    return (
+      `${where} is not reachable (${reason}). Start it (docker compose up -d minio) ` +
+      'or fix STORAGE_ENDPOINT.'
+    );
   }
 }

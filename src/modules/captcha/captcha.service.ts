@@ -14,8 +14,11 @@ import {
 /** Failed sign-ins from one IP within the window that make its challenges harder. */
 export const CAPTCHA_ESCALATION_THRESHOLD = 5;
 export const CAPTCHA_ESCALATION_WINDOW_SECONDS = 15 * 60;
-/** Difficulty multiplier for such IPs (≈10x the work per attempt). */
-export const CAPTCHA_ESCALATION_FACTOR = 10;
+/**
+ * Difficulty multiplier for such IPs (4x the work per attempt). Kept moderate on purpose: an
+ * office behind one NAT address shares the counter, and slow phones must still get through.
+ */
+export const CAPTCHA_ESCALATION_FACTOR = 4;
 
 const usedKey = (salt: string) => `captcha:used:${salt}`;
 const failuresKey = (ip: string) => `captcha:failures:${ip}`;

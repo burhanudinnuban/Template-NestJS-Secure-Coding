@@ -29,6 +29,21 @@ export const RoleErrors = {
       status: HttpStatus.FORBIDDEN,
       messageKey: 'access.errors.systemRoleLocked',
     }),
+  /** Superadmin-only permissions cannot be given to any other role. */
+  permissionReserved: (permissions: readonly string[]) =>
+    new AppException({
+      code: 'ROLE_PERMISSION_RESERVED',
+      status: HttpStatus.UNPROCESSABLE_ENTITY,
+      messageKey: 'access.errors.permissionReserved',
+      details: { permissions: [...permissions] },
+    }),
+  /** Two-factor authentication cannot be switched off for the superadmin role. */
+  mfaLocked: () =>
+    new AppException({
+      code: 'ROLE_MFA_LOCKED',
+      status: HttpStatus.FORBIDDEN,
+      messageKey: 'access.errors.mfaLocked',
+    }),
   inUse: (userCount: number) =>
     new AppException({
       code: 'ROLE_IN_USE',

@@ -49,7 +49,12 @@ export class CreateRoleDto {
   @MaxLength(255, msg('maxLength'))
   description?: string | null;
 
-  @ApiProperty({ type: [String], enum: ALL_PERMISSIONS, example: ['files.read', 'files.write'] })
+  @ApiProperty({
+    type: [String],
+    enum: ALL_PERMISSIONS,
+    example: ['files.read', 'files.write'],
+    description: 'Superadmin-only permissions are refused (ROLE_PERMISSION_RESERVED)',
+  })
   @IsArray(msg('isArray'))
   @ArrayMaxSize(ALL_PERMISSIONS.length, msg('arrayMaxSize'))
   @ArrayUnique(msg('arrayUnique'))

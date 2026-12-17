@@ -6,6 +6,7 @@ import { IpWhitelist1797389627361 } from './1797389627361-IpWhitelist.js';
 import { TwoFactorAuth1797405679668 } from './1797405679668-TwoFactorAuth.js';
 import { AuditIntegrity1797407858972 } from './1797407858972-AuditIntegrity.js';
 import { Monitoring1797408265585 } from './1797408265585-Monitoring.js';
+import { SuperadminRole1797468266870 } from './1797468266870-SuperadminRole.js';
 
 export const MIGRATIONS = [
   InitialSchema1795735370140,
@@ -14,4 +15,5 @@ export const MIGRATIONS = [
   TwoFactorAuth1797405679668,
   AuditIntegrity1797407858972,
   Monitoring1797408265585,
+  SuperadminRole1797468266870,
 ];

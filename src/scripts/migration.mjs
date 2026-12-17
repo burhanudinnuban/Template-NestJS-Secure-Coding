@@ -18,7 +18,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
 const MIGRATIONS_DIR = join(ROOT, 'src', 'infrastructure', 'database', 'migrations');
@@ -78,6 +78,41 @@ function writeIndex() {
   writeFileSync(join(MIGRATIONS_DIR, 'index.ts'), content);
 }
 
+/**
+ * Skeleton for a hand-written migration. It compiles, but REFUSES to run until it is written:
+ * an empty migration that ran once is recorded as done, so SQL added to it later would never
+ * reach the databases where it already ran.
+ */
+function migrationTemplate(className) {
+  return `import type { MigrationInterface, QueryRunner } from 'typeorm';
+
+/**
+ * TODO: what changes and why.
+ *
+ * Expand only (new tables, nullable or defaulted columns, indexes, backfills) so the release
+ * that is still running keeps working — see docs/API-VERSIONING.md.
+ */
+export class ${className} implements MigrationInterface {
+  name = '${className}';
+
+  // Replace both methods, e.g.:
+  //   public async up(queryRunner: QueryRunner): Promise<void> {
+  //     await queryRunner.query(\`ALTER TABLE "projects" ADD "code" character varying(32)\`);
+  //   }
+  //   public async down(queryRunner: QueryRunner): Promise<void> {
+  //     await queryRunner.query(\`ALTER TABLE "projects" DROP COLUMN "code"\`);
+  //   }
+  public up(_queryRunner: QueryRunner): Promise<void> {
+    return Promise.reject(new Error('${className}: up() is not written yet'));
+  }
+
+  public down(_queryRunner: QueryRunner): Promise<void> {
+    return Promise.reject(new Error('${className}: down() is not written yet'));
+  }
+}
+`;
+}
+
 function checkSafety() {
   const safe = run([BIN.vitest, 'run', SAFETY_SPEC], { allowFailure: true });
   if (!safe) {
@@ -111,9 +146,18 @@ switch (command) {
     break;
   }
   case 'create': {
-    run([BIN.typeorm, 'migration:create', join(MIGRATIONS_DIR, requireName())]);
+    // Own template instead of TypeORM's: its empty `up(queryRunner) {}` does not compile under
+    // the strict tsconfig (unused parameter), which breaks `start:dev` and every later build.
+    const migrationName = requireName();
+    const timestamp = Date.now();
+    const file = join(MIGRATIONS_DIR, `${timestamp}-${migrationName}.ts`);
+    writeFileSync(file, migrationTemplate(`${migrationName}${timestamp}`), { flag: 'wx' });
     writeIndex();
     formatMigrations();
+    console.log(
+      `\nCreated ${relative(ROOT, file)}.\n` +
+        'Write up() AND down() — until then the migration refuses to run. Then: npm run migration:run',
+    );
     break;
   }
   case 'run':

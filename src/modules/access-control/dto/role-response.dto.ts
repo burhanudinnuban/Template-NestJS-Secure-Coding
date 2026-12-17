@@ -16,7 +16,9 @@ export class RoleSummaryDto {
 export class RoleResponseDto extends RoleSummaryDto {
   @ApiProperty({ type: String, nullable: true }) description: string | null;
   @ApiProperty({ description: 'System roles cannot be deleted' }) isSystem: boolean;
-  @ApiProperty({ description: 'True for the admin role: every permission, now and in future' })
+  @ApiProperty({
+    description: 'True for the superadmin role: every permission, now and in future',
+  })
   grantsAllPermissions: boolean;
   @ApiProperty({ type: [String], description: 'Effective permission codes' })
   permissions: string[];

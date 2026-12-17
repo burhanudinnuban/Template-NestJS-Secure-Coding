@@ -69,7 +69,8 @@ Halaman **Administrasi → IP Whitelist** (`/ip-whitelist`):
 | `ip-whitelist.read` | Melihat halaman dan daftar |
 | `ip-whitelist.manage` | Menambah, mengubah, menonaktifkan, menghapus |
 
-Peran Administrator otomatis punya keduanya. Untuk peran lain, centang di **Peran & Hak Akses**.
+Keduanya **khusus Super Administrator** (konfigurasi akses API): tidak bisa diberikan ke peran lain,
+termasuk `admin` ([ARCHITECTURE.md](ARCHITECTURE.md#5a-otorisasi-rbac--menu-dinamis)).
 
 ### Aturan validasi (backend dan form frontend)
 

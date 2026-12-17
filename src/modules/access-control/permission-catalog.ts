@@ -55,3 +55,29 @@ const PERMISSION_SET: ReadonlySet<string> = new Set(ALL_PERMISSIONS);
 export function isPermission(value: string): value is Permission {
   return PERMISSION_SET.has(value);
 }
+
+/**
+ * SUPERADMIN-ONLY permissions: they change how the SYSTEM itself is configured — who may do
+ * what (roles), which networks may call the API (IP allow-list) and the external API
+ * integrations. Only the `superadmin` system role has them (see `system-roles.ts`):
+ *  - they can never be granted to another role (`ROLE_PERMISSION_RESERVED`), not even by a
+ *    superadmin, so the `admin` role stays limited to the application flow;
+ *  - a non-superadmin role that still has one stored (e.g. edited directly in the database)
+ *    does not get it (`effectivePermissionsOf`).
+ *
+ * New module permissions are NOT superadmin-only by default. Add a permission here when its
+ * endpoints change system, security, database or API configuration.
+ */
+export const SUPERADMIN_ONLY_PERMISSIONS = [
+  RolePermissions.READ,
+  RolePermissions.MANAGE,
+  IpWhitelistPermissions.READ,
+  IpWhitelistPermissions.MANAGE,
+  IntegrationPermissions.READ,
+] as const satisfies readonly Permission[];
+
+const SUPERADMIN_ONLY_SET: ReadonlySet<string> = new Set(SUPERADMIN_ONLY_PERMISSIONS);
+
+export function isSuperadminOnly(permission: string): boolean {
+  return SUPERADMIN_ONLY_SET.has(permission);
+}

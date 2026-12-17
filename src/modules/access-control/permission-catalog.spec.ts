@@ -1,6 +1,12 @@
 import en from '../../i18n/en/permissions.json' with { type: 'json' };
 import id from '../../i18n/id/permissions.json' with { type: 'json' };
-import { ALL_PERMISSIONS, isPermission, PERMISSION_GROUPS } from './permission-catalog.js';
+import {
+  ALL_PERMISSIONS,
+  isPermission,
+  isSuperadminOnly,
+  PERMISSION_GROUPS,
+  SUPERADMIN_ONLY_PERMISSIONS,
+} from './permission-catalog.js';
 
 type Labels = Record<string, { label?: string; actions?: Record<string, string> } | undefined>;
 
@@ -27,6 +33,19 @@ describe('permission catalog', () => {
         expect(translations[group]?.actions?.[action], `${lang}: ${code}`).toBeTruthy();
       }
     }
+  });
+
+  it('lists only known codes as superadmin-only, including every system-configuration one', () => {
+    expect(SUPERADMIN_ONLY_PERMISSIONS.every((code) => isPermission(code))).toBe(true);
+    expect([...SUPERADMIN_ONLY_PERMISSIONS].sort()).toEqual([
+      'integrations.read',
+      'ip-whitelist.manage',
+      'ip-whitelist.read',
+      'roles.manage',
+      'roles.read',
+    ]);
+    expect(isSuperadminOnly('roles.manage')).toBe(true);
+    expect(isSuperadminOnly('users.update')).toBe(false);
   });
 
   it('recognises known codes only', () => {

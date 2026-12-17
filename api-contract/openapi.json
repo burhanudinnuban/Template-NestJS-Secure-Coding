@@ -270,6 +270,38 @@
         ],
         "type": "object"
       },
+      "CaptchaChallengeDto": {
+        "properties": {
+          "algorithm": {
+            "enum": [
+              "SHA-256"
+            ],
+            "type": "string"
+          },
+          "challenge": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "number"
+          },
+          "maxNumber": {
+            "type": "number"
+          },
+          "salt": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "enabled"
+        ],
+        "type": "object"
+      },
       "ChangePasswordDto": {
         "properties": {
           "currentPassword": {
@@ -1006,11 +1038,15 @@
           },
           "label": {
             "type": "string"
+          },
+          "superadminOnly": {
+            "type": "boolean"
           }
         },
         "required": [
           "code",
-          "label"
+          "label",
+          "superadminOnly"
         ],
         "type": "object"
       },
@@ -2317,7 +2353,16 @@
     },
     "/api/v1/auth/forgot-password": {
       "post": {
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-captcha",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2335,7 +2380,16 @@
     },
     "/api/v1/auth/login": {
       "post": {
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-captcha",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2821,6 +2875,33 @@
             "cookie": []
           }
         ]
+      }
+    },
+    "/api/v1/captcha": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CaptchaChallengeDto"
+                    },
+                    "requestId": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "success": {
+                      "type": "boolean"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/files": {

@@ -4,7 +4,6 @@ import type { Redis } from 'ioredis';
 import type { AppConfig } from '../../config/configuration.js';
 import { AuditAction } from '../audit/audit-action.enum.js';
 import { AuditRecordedEvent } from '../audit/audit.events.js';
-import type { AuditEntry } from '../audit/audit.service.js';
 import { formatSolution, solveChallenge } from './captcha.crypto.js';
 import { CaptchaGuard } from './captcha.guard.js';
 import {
@@ -143,10 +142,7 @@ describe('CaptchaGuard', () => {
 
 describe('FailedSignInListener', () => {
   const event = (action: AuditAction, ip: string | null) =>
-    new AuditRecordedEvent(
-      { action, meta: { ip, userAgent: null, requestId: null } } as AuditEntry,
-      new Date(),
-    );
+    new AuditRecordedEvent({ action, meta: { ip, userAgent: null, requestId: null } }, new Date());
 
   it('counts failed sign-ins by IP only', async () => {
     const { service } = setup();

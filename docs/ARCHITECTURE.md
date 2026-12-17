@@ -91,11 +91,21 @@ Login ──► access token (JWT 15 menit) + refresh token (JWT, rotasi) di coo
                                                                    └► cocokkan dengan @RequirePermissions
 ```
 
-- **Permission** didefinisikan di kode (karena kode yang memeriksanya) dan dikumpulkan di `permission-catalog.ts`. Admin tidak bisa membuat permission baru, hanya membagikannya ke role.
-- **Role** disimpan di database. Dua role sistem: `admin` (selalu punya **semua** permission, termasuk permission modul baru; permission-nya terkunci) dan `user` (role default user baru). Admin bebas membuat role kustom, misalnya `site-manager`.
+- **Permission** didefinisikan di kode (karena kode yang memeriksanya) dan dikumpulkan di `permission-catalog.ts`. Tidak ada yang bisa membuat permission baru dari aplikasi, hanya membagikannya ke role.
+- **Role** disimpan di database. Tiga role sistem (tidak bisa dihapus, lihat `system-roles.ts`):
+
+  | Role | Tugas | Permission | MFA |
+  | --- | --- | --- | --- |
+  | `superadmin` | **Konfigurasi sistem**: peran & hak akses, IP whitelist API, status integrasi — plus semua yang bisa dilakukan admin | **Semua**, termasuk permission modul baru; terkunci | wajib, tidak bisa dimatikan |
+  | `admin` | **Flow aplikasi**: pengguna, menu, file | default `users.*`, `menus.*`, `files.*`; bisa diubah superadmin | wajib (bisa diubah superadmin) |
+  | `user` | Role default user baru | `files.read`, `files.write`; bisa diubah | tidak |
+
+  Superadmin bebas membuat role kustom, misalnya `site-manager` atau `auditor`.
+- **Permission khusus superadmin** (`SUPERADMIN_ONLY_PERMISSIONS` di `permission-catalog.ts`): `roles.read`, `roles.manage`, `ip-whitelist.read`, `ip-whitelist.manage`, `integrations.read`. Permission ini mengubah cara sistem dikonfigurasi, jadi **tidak bisa diberikan ke role lain** — bahkan oleh superadmin (`ROLE_PERMISSION_RESERVED`, 422) — dan diabaikan bila tetap tersimpan di role lain (misalnya diubah langsung di database). Akibatnya halaman **Peran & Hak Akses** dan **IP Whitelist** hanya bisa dibuka superadmin. Permission pemantauan (`audit.read`, `analytics.read`, `security-alerts.*`) tidak termasuk: tidak ada di default admin, tetapi superadmin bisa memberikannya, misalnya ke role `auditor` (pemisahan tugas). Endpoint baru yang mengubah konfigurasi sistem/keamanan/database/API → tambahkan permission-nya ke daftar ini.
+- Role `superadmin` dikenali dari kode **dan** `is_system = true`, jadi role kustom tidak bisa menjadi superadmin hanya karena kodenya.
 - User bisa punya beberapa role; hak aksesnya adalah gabungan permission semua role.
 - Role & permission **tidak** disimpan di JWT. Akses dihitung per request dan di-cache di Redis; setiap perubahan role/penugasan menaikkan versi cache global, sehingga perubahan berlaku pada request berikutnya tanpa login ulang.
-- **Pembatasan hak (anti privilege escalation)**: siapa pun hanya bisa memberi, mengubah, atau menghapus role/user yang hak aksesnya ⊆ hak aksesnya sendiri (`assertWithinOwnPrivileges`). Contoh: role "HR" yang boleh mengelola user tidak bisa membuat admin. User juga tidak bisa mengubah role/status dirinya sendiri.
+- **Pembatasan hak (anti privilege escalation)**: siapa pun hanya bisa memberi, mengubah, atau menghapus role/user yang hak aksesnya ⊆ hak aksesnya sendiri (`assertWithinOwnPrivileges`). Contoh: role "HR" yang boleh mengelola user tidak bisa membuat admin, dan admin tidak bisa membuat, mengubah, menonaktifkan, menghapus, atau me-reset MFA superadmin. User juga tidak bisa mengubah role/status dirinya sendiri, sehingga superadmin terakhir tidak bisa hilang.
 - Role sistem tidak bisa dihapus; role yang masih dipakai user tidak bisa dihapus (409).
 - **Menu** ada dua area: `public` (website sebelum login, `GET /menus/public`) dan `dashboard` (`GET /menus/navigation`). Menu dashboard tampil jika `(terlihat semua user ATAU user punya salah satu role menu) DAN (user punya permission wajib menu, jika diisi)`. Maksimal 2 level; grup tanpa anak yang terlihat disembunyikan.
 - Menu hanya mengatur **tampilan** navigasi. Keamanan sebenarnya tetap di `@RequirePermissions` backend — menyembunyikan menu bukan kontrol akses.

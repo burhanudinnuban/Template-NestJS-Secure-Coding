@@ -69,7 +69,9 @@ describe('AccessControlService', () => {
 
   it('withholds every permission until a required MFA enrolment is done', async () => {
     const { service, roles } = setup();
-    roles.findByUserId.mockResolvedValue([{ code: 'admin', permissions: [], mfaRequired: true }]);
+    roles.findByUserId.mockResolvedValue([
+      { code: 'superadmin', isSystem: true, permissions: [], mfaRequired: true },
+    ]);
 
     const before = await service.getUserAccess('u1');
     expect(before.permissions).toEqual([]);

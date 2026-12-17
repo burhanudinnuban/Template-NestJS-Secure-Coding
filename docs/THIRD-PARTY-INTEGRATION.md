@@ -119,7 +119,7 @@ sehingga penerima bisa membuang duplikat.
 
 ### Monitoring
 
-`GET /api/v1/integrations/status` (khusus admin) menampilkan status setiap koneksi keluar:
+`GET /api/v1/integrations/status` (khusus superadmin, permission `integrations.read`) menampilkan status setiap koneksi keluar:
 
 ```json
 [{ "name": "sap-erp", "host": "erp.example.com", "circuit": "CLOSED", "consecutiveFailures": 0,

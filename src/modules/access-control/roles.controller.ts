@@ -23,7 +23,7 @@ import { CreateRoleDto } from './dto/create-role.dto.js';
 import { PermissionGroupDto } from './dto/permission-group.dto.js';
 import { RoleResponseDto, RoleSummaryDto } from './dto/role-response.dto.js';
 import { UpdateRoleDto } from './dto/update-role.dto.js';
-import { PERMISSION_GROUPS } from './permission-catalog.js';
+import { isSuperadminOnly, PERMISSION_GROUPS } from './permission-catalog.js';
 import { RolePermissions } from './roles.permissions.js';
 import { RolesService } from './roles.service.js';
 
@@ -130,6 +130,7 @@ export class PermissionsController {
       permissions: Object.values(permissions).map((code: string) => ({
         code,
         label: translate(`permissions.${group}.actions.${code.slice(group.length + 1)}`),
+        superadminOnly: isSuperadminOnly(code),
       })),
     }));
   }

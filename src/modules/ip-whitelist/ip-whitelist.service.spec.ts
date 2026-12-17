@@ -9,7 +9,7 @@ import { IpWhitelistService, MAX_IP_WHITELIST_ENTRIES } from './ip-whitelist.ser
 const admin: AuthenticatedUser = {
   id: 'a1',
   sessionId: 's1',
-  roles: ['admin'],
+  roles: ['superadmin'],
   permissions: ['ip-whitelist.manage'],
 };
 const metaFrom = (ip: string | null): RequestMeta => ({ ip, userAgent: null, requestId: 'r1' });

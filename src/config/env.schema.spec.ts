@@ -177,7 +177,7 @@ describe('env schema — proof-of-work CAPTCHA', () => {
 
   it('keeps the difficulty and lifetime within safe bounds', () => {
     expect(issues({ ...base, CAPTCHA_MAX_NUMBER: '10' })).toEqual(['CAPTCHA_MAX_NUMBER']);
-    expect(issues({ ...base, CAPTCHA_MAX_NUMBER: '99999999' })).toEqual(['CAPTCHA_MAX_NUMBER']);
+    expect(issues({ ...base, CAPTCHA_MAX_NUMBER: '2000000' })).toEqual(['CAPTCHA_MAX_NUMBER']);
     expect(issues({ ...base, CAPTCHA_TTL_SECONDS: '5' })).toEqual(['CAPTCHA_TTL_SECONDS']);
     expect(
       buildConfiguration(envSchema.parse({ ...base, CAPTCHA_ENABLED: 'false' })).captcha.enabled,

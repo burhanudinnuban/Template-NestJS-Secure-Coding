@@ -16,6 +16,7 @@ import {
   grantsAllPermissions,
 } from './effective-access.js';
 import type { Role } from './entities/role.entity.js';
+import { isSuperadminOnly } from './permission-catalog.js';
 import { RolesRepository } from './roles.repository.js';
 import { SystemRoles } from './system-roles.js';
 
@@ -26,7 +27,9 @@ export interface RoleWithUsage {
 
 /**
  * Business rules for roles:
- *  - system roles cannot be deleted; the admin role's permissions cannot be edited,
+ *  - system roles cannot be deleted; the superadmin role's permissions cannot be edited and
+ *    two-factor authentication cannot be switched off for it,
+ *  - superadmin-only permissions cannot be given to any role (`SUPERADMIN_ONLY_PERMISSIONS`),
  *  - a role in use cannot be deleted (reassign its users first),
  *  - nobody can create, edit or delete a role with permissions they do not hold
  *    themselves (privilege containment, see `effective-access.ts`).
@@ -94,6 +97,7 @@ export class RolesService {
   }
 
   async create(dto: CreateRoleDto, actor: AuthenticatedUser, meta: RequestMeta): Promise<Role> {
+    assertGrantable(dto.permissions);
     assertWithinOwnPrivileges(actor, dto.permissions);
     if (await this.roles.existsByCode(dto.code)) {
       throw RoleErrors.codeTaken();
@@ -145,6 +149,7 @@ export class RolesService {
       if (grantsAllPermissions(role)) {
         throw RoleErrors.systemRoleLocked();
       }
+      assertGrantable(dto.permissions);
       assertWithinOwnPrivileges(actor, dto.permissions);
       role.permissions = [...dto.permissions].sort();
     }
@@ -155,6 +160,9 @@ export class RolesService {
       role.description = dto.description === '' ? null : dto.description;
     }
     if (dto.mfaRequired !== undefined) {
+      if (!dto.mfaRequired && grantsAllPermissions(role)) {
+        throw RoleErrors.mfaLocked();
+      }
       role.mfaRequired = dto.mfaRequired;
     }
     const saved = await this.roles.save(role);
@@ -210,5 +218,13 @@ export class RolesService {
   private async afterChange(): Promise<void> {
     await this.accessControl.invalidateAll();
     await this.events.emitAsync(AccessControlEvents.ROLES_CHANGED);
+  }
+}
+
+/** Superadmin-only permissions belong to the superadmin role alone — refuse them elsewhere. */
+function assertGrantable(permissions: readonly string[]): void {
+  const reserved = permissions.filter(isSuperadminOnly);
+  if (reserved.length > 0) {
+    throw RoleErrors.permissionReserved(reserved);
   }
 }

@@ -139,9 +139,10 @@ export const authEnvSchema = z.object({
   CAPTCHA_ENABLED: bool.default(true),
   /**
    * Difficulty: the browser searches a secret number in [0, CAPTCHA_MAX_NUMBER] (SHA-256),
-   * half of it on average. IPs with many recent failed sign-ins get a 10x harder challenge.
+   * half of it on average (≈0.1-1 s in a browser at 100 000). IPs with many recent failed
+   * sign-ins get a 4x harder challenge. Capped: higher values lock out slow devices.
    */
-  CAPTCHA_MAX_NUMBER: positiveInt.min(1_000).max(5_000_000).default(100_000),
+  CAPTCHA_MAX_NUMBER: positiveInt.min(1_000).max(1_000_000).default(100_000),
   /** How long a challenge may be solved and used (each solution works once). */
   CAPTCHA_TTL_SECONDS: positiveInt.min(30).max(1_800).default(300),
 });

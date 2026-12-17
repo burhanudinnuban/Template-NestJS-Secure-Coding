@@ -3,7 +3,9 @@
     "exceedsOwnPrivileges": "You cannot grant or manage privileges beyond your own.",
     "roleNotFound": "Role not found.",
     "roleCodeTaken": "The role code is already in use.",
-    "systemRoleLocked": "System roles cannot be deleted, and the permissions of the Administrator role cannot be changed.",
-    "roleInUse": "The role is still assigned to {count} user(s). Move them to another role first."
+    "systemRoleLocked": "System roles cannot be deleted, and the permissions of the Super Administrator role cannot be changed.",
+    "roleInUse": "The role is still assigned to {count} user(s). Move them to another role first.",
+    "permissionReserved": "These permissions belong to the Super Administrator only and cannot be given to another role.",
+    "mfaLocked": "Two-factor authentication cannot be turned off for the Super Administrator role."
   }
 }
