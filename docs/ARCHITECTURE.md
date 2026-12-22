@@ -115,7 +115,7 @@ Login ──► access token (JWT 15 menit) + refresh token (JWT, rotasi) di coo
 
 | Keputusan | Alasan |
 | --- | --- |
-| NestJS 12 ESM, import relatif berakhiran `.js` | Standar resmi Nest 12; tanpa path alias = tanpa "magic" build |
+| NestJS 12 ESM (import berakhiran `.js`) + alias `#common/…`, `#modules/…` lewat field `imports` di `package.json` | Standar resmi Nest 12; alias memakai fitur bawaan Node.js (subpath imports), jadi tanpa plugin build dan tetap jalan di `dist/` |
 | Proteksi CSRF & security header bawaan Nest 12 (`enableCsrfProtection`, `useSecurityHeaders`) | Dipelihara framework; CSRF berbasis Fetch Metadata tidak butuh token di frontend |
 | AWS SDK v3 untuk MinIO (bukan paket `minio`) | `minio@8` membawa dependency rentan (npm audit HIGH); SDK S3 terpelihara dan portabel ke storage S3-compatible mana pun |
 | `nestjs-i18n`, `@nestjs/terminus`, dll. (bukan paket first-party Nest yang masih 0.x) | Paket first-party `@nestjs/i18n`, `@nestjs/storage`, dll. baru rilis dan masih versi 0.0.x; dievaluasi ulang setelah mencapai v1 |
@@ -131,7 +131,7 @@ Login ──► access token (JWT 15 menit) + refresh token (JWT, rotasi) di coo
 ## 7. Konvensi kode
 
 - Nama file `kebab-case`, class `PascalCase`, variabel/fungsi `camelCase`, konstanta `UPPER_SNAKE_CASE`.
-- Satu class per file. Import relatif dengan akhiran `.js`.
+- Satu class per file. Import berakhiran `.js`: relatif di dalam modul yang sama, alias `#…` ke luar modul (ESLint menolak `../../`; lihat [MANUAL-CODING.md](MANUAL-CODING.md#5-import-pakai-alias-bukan-)).
 - Tipe yang hanya dipakai sebagai tipe di-import dengan `import type` (ESLint akan mengingatkan).
 - Error bisnis selalu `throw XxxErrors.something()` dari file `<modul>.errors.ts`; jangan `throw new Error('...')` ke klien.
 - Semua teks yang tampil ke user lewat i18n (`src/i18n/<lang>/<namespace>.json`), dengan kunci yang sama di setiap bahasa.

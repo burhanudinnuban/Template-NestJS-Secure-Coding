@@ -96,6 +96,13 @@ sama dengan `--max-warnings=0`, jadi kode yang lolos di editor juga lolos di CI.
 Panduan lengkap (peta folder, pola nama file, semua snippet, shortcut):
 [docs/MANUAL-CODING.md](docs/MANUAL-CODING.md).
 
+## Bekerja dengan AI assistant
+
+[AGENTS.md](AGENTS.md) berisi aturan dasar repo ini untuk AI coding assistant: alur menambah
+modul, struktur dan penamaan, aturan keamanan wajib, dan *definition of done*. Claude Code
+membacanya lewat [CLAUDE.md](CLAUDE.md); Codex, Cursor, dan GitHub Copilot membaca `AGENTS.md`
+langsung. Jika aturan dasar berubah, perbarui `AGENTS.md` bersama dokumen di `docs/`.
+
 ## Struktur folder
 
 ```text
